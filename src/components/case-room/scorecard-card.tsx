@@ -1,44 +1,51 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Scorecard } from "./types";
 
-export function ScorecardCard({ sessionId }: { sessionId: string }) {
-  const [card, setCard] = useState<Scorecard | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+type Result = { card: Scorecard } | { error: string };
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/sessions/${sessionId}/scorecard`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) setError(data.error ?? "Could not write your scorecard.");
-      else setCard(data as Scorecard);
-    } catch {
-      setError("Could not reach the server. Try again.");
-    } finally {
-      setLoading(false);
-    }
-  }, [sessionId]);
+async function fetchScorecard(sessionId: string): Promise<Result> {
+  try {
+    const res = await fetch(`/api/sessions/${sessionId}/scorecard`, { method: "POST" });
+    const data = await res.json();
+    return res.ok ? { card: data as Scorecard } : { error: data.error ?? "Could not write your scorecard." };
+  } catch {
+    return { error: "Could not reach the server. Try again." };
+  }
+}
+
+export function ScorecardCard({ sessionId }: { sessionId: string }) {
+  const [result, setResult] = useState<Result | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void fetchScorecard(sessionId).then((r) => {
+      if (!cancelled) setResult(r);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId, attempt]);
 
-  if (loading && !card) return <p className="text-sm text-muted-foreground">Writing your scorecard…</p>;
-  if (error && !card)
+  const retry = () => {
+    setResult(null);
+    setAttempt((n) => n + 1);
+  };
+
+  if (!result) return <p className="text-sm text-muted-foreground">Writing your scorecard…</p>;
+  if ("error" in result)
     return (
       <div role="alert" className="rounded-xl border border-border p-4 text-sm">
-        <p className="text-destructive">{error}</p>
-        <Button className="mt-3" size="sm" variant="outline" onClick={() => void load()}>Retry scorecard</Button>
+        <p className="text-destructive">{result.error}</p>
+        <Button className="mt-3" size="sm" variant="outline" onClick={retry}>Retry scorecard</Button>
       </div>
     );
-  if (!card) return null;
 
+  const { card } = result;
   return (
     <section className="rounded-xl border border-border p-4 text-sm" aria-label="Scorecard">
       <div className="flex items-baseline justify-between">
@@ -72,7 +79,7 @@ export function ScorecardCard({ sessionId }: { sessionId: string }) {
       <h4 className="mt-5 font-semibold">Sources</h4>
       <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
         {card.sources.map((src) => (
-          <li key={`${src.slide}`}>
+          <li key={src.slide}>
             <a href={src.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
               {src.doc}
             </a>
