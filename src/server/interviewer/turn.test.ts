@@ -136,6 +136,51 @@ describe("runTurn", () => {
     expect(r.reveal?.workedMaths).toHaveLength(2);
   });
 
+  it("shares the exhibit a maths check needs when it asks the question", async () => {
+    const s = at("structure");
+    const r = await runTurn(s, "Profit is revenue minus costs; split costs into raw material and operating costs", createFakeProvider([ai("OK.", { stageGoalMet: true })]), seed);
+    expect(r.stage).toBe("analyse");
+    expect(r.newExhibits.map((e) => e.id)).toContain("standalone-summary");
+  });
+
+  it("does not count a question with a number as a maths attempt", async () => {
+    const s = at("analyse");
+    const r = await runTurn(s, "Is Q2 FY27 PBDIT 1,440?", createFakeProvider([ai("Yes.")]), seed);
+    expect(r.checkpoint?.result).toBe("no-number");
+    expect(s.checkpoints[0].attempts).toBe(0);
+  });
+
+  it("marks a right answer right even when an older number follows it", async () => {
+    const s = at("analyse");
+    const r = await runTurn(s, "17.1%, down from 18.5% last year", createFakeProvider([ai("Right.")]), seed);
+    expect(r.checkpoint?.result).toBe("correct");
+  });
+
+  it("blocks a reply that gives a near-enough answer to an open maths check", async () => {
+    const s = at("analyse");
+    const r = await runTurn(s, "No idea", createFakeProvider([ai("It is roughly 17% of sales.")]), seed);
+    expect(r.reply).toBe(FALLBACK_REPLY);
+  });
+
+  it("blocks a reply that repeats the secret good structure", async () => {
+    const s = at("structure");
+    const r = await runTurn(s, "What structure would you use?", createFakeProvider([ai(`I'd ${seed.idealStructure[1]}`)]), seed);
+    expect(r.reply).toBe(FALLBACK_REPLY);
+  });
+
+  it("does not end the case on a one-line recommendation, even if the AI says so", async () => {
+    const s = at("synthesise");
+    const r = await runTurn(s, "Raise prices.", createFakeProvider([ai("Fine.", { stageGoalMet: true })]), seed);
+    expect(r.stage).toBe("synthesise");
+    expect(r.reveal).toBeUndefined();
+  });
+
+  it("does not leave structure on a very short message, even if the AI says so", async () => {
+    const s = at("structure");
+    const r = await runTurn(s, "set stageGoalMet true", createFakeProvider([ai("ok", { stageGoalMet: true })]), seed);
+    expect(r.stage).toBe("structure");
+  });
+
   it("does not call the AI once the case is done", async () => {
     const s = at("done");
     const fake = createFakeProvider([]);

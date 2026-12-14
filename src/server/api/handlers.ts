@@ -15,7 +15,9 @@ const error = (status: number, message: string) =>
   Response.json({ error: message }, { status });
 
 // Sessions currently handling a turn: a second message waits for the first to finish.
-const busy = new Set<string>();
+// On globalThis, like the session store, so dev hot reload doesn't reset it.
+const g = globalThis as unknown as { __livecaseBusy?: Set<string> };
+const busy = (g.__livecaseBusy ??= new Set<string>());
 
 export function startSession(body: unknown): Response {
   const parsed = StartBody.safeParse(body);

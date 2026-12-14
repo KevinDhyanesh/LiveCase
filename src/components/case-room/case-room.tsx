@@ -20,11 +20,13 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
   const started = useRef(false);
   const bottom = useRef<HTMLDivElement>(null);
 
   async function start() {
     setError(null);
+    setExpired(false);
     const res = await fetch("/api/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -71,6 +73,7 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Something went wrong.");
+        setExpired(res.status === 404);
         setMessages((m) => m.slice(0, -1));
         setInput(text);
         return;
@@ -140,7 +143,14 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
             <div ref={bottom} />
           </div>
 
-          {error && <p role="alert" className="border-t border-border px-4 py-2 text-sm text-destructive">{error}</p>}
+          {error && (
+            <div role="alert" className="flex items-center gap-3 border-t border-border px-4 py-2 text-sm text-destructive">
+              <p>{error}</p>
+              {expired && (
+                <Button size="sm" variant="outline" onClick={() => void start()}>Start a new case</Button>
+              )}
+            </div>
+          )}
 
           <form
             className="flex items-end gap-2 border-t border-border p-3"

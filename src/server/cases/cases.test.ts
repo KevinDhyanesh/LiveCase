@@ -30,6 +30,11 @@ describe("Asian Paints Q2 FY27 seed", () => {
     expect(Math.abs((8424 * (43.7 - 40.3)) / 100 - gp.answer)).toBeLessThan(1);
   });
 
+  it("checkpoints only point at exhibits that exist", () => {
+    const ids = seed.exhibits.map((e) => e.id);
+    for (const cp of seed.checkpoints) for (const id of cp.exhibitIds) expect(ids).toContain(id);
+  });
+
   it("returns undefined for an unknown case", () => {
     expect(getCase("nope")).toBeUndefined();
   });

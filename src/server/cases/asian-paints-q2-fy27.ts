@@ -104,6 +104,7 @@ export const asianPaintsQ2Fy27: CaseSeed = {
       question:
         "Using the standalone financials, what was the PBDIT margin in Q2 FY27? Give it as a percentage of net sales.",
       unit: "%",
+      exhibitIds: ["standalone-summary"],
       answer: 17.1,
       tolerance: 0.2,
       workedAnswer:
@@ -114,6 +115,7 @@ export const asianPaintsQ2Fy27: CaseSeed = {
       question:
         "If gross margin had stayed at Q2 FY26's 43.7% instead of falling to 40.3%, how much more gross profit would Asian Paints have made on Q2 FY27 sales, in ₹ crore?",
       unit: "cr",
+      exhibitIds: ["standalone-summary", "gross-margin-trend"],
       answer: 286,
       tolerance: 10,
       workedAnswer:

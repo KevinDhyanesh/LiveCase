@@ -50,8 +50,9 @@ logos. Footer: "Simplified for practice. Not investment advice. Not
 affiliated with any consulting firm."
 
 ## Build phases (current phase marked)
-- [ ] Phase 0: setup + deploy blank dark landing page   <- CURRENT
-- [ ] Phase 1: one hand-built case, playable end to end in the case room
+- [x] Phase 0: setup + blank dark landing page (Batch 1; running locally only, no GitHub/Vercel yet)
+- [x] Phase 1: one hand-built case, playable end to end in the case room (Batch 2: Asian Paints Q2 FY27)   <- needs a real-key playtest
+- [ ] Phase 2: scorecard + Supabase auth + saved sessions (MVP)   <- NEXT
 - [ ] Phase 2: scorecard + Supabase auth + saved sessions (MVP)
 - [ ] Phase 3: case factory + 10 cases
 - [ ] Phase 4: picker, dashboard, polish, shareable scorecard image
@@ -60,5 +61,14 @@ affiliated with any consulting firm."
 - Secrets only in .env.local; never commit them
 - Small steps: finish one phase, test, commit, then move on
 - Explain changes simply; the owner is learning
+- Every batch: brainstorm -> design doc (docs/superpowers/specs) -> plan (docs/superpowers/plans) -> tests first -> verify + code review
+
+## Where things live
+- Case seeds: src/server/cases (server-only; public copy built by toPublicCase allow-list)
+- Rules engine (stages, exhibit release, maths): src/server/engine (pure, tested)
+- AI provider (swappable, Gemini adapter + fake): src/server/ai
+- Interviewer turn: src/server/interviewer; sessions in memory: src/server/session
+- API: src/app/api/sessions; case room UI: src/components/case-room
+- Tests: `npm test` (Vitest)
 
 @AGENTS.md

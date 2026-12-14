@@ -25,6 +25,8 @@ export const CheckpointSchema = z.object({
   id: z.string().min(1),
   question: z.string().min(1),
   unit: z.enum(["%", "cr"]),
+  // Exhibits the candidate needs for this calculation; shared when the question is asked.
+  exhibitIds: z.array(z.string()).min(1),
   // Private: the right answer and how far off still counts as right.
   answer: z.number(),
   tolerance: z.number().positive(),

@@ -1,10 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { STAGES, canAdvance, nextStage } from "./stages";
 import { releaseExhibits } from "./exhibits";
-import { checkAnswer, parseNumber } from "./maths";
+import { checkAnswer, parseAnswer, parseNumber } from "./maths";
 import { getCase } from "@/server/cases";
 
 const seed = getCase("asian-paints-q2-fy27")!;
+
+describe("parseAnswer (unit-aware)", () => {
+  it.each([
+    ["17.1%, down from 18.5% last year", "%", 17.1],
+    ["It is 17.1 percent", "%", 17.1],
+    ["₹286 crore, which is 3.4% of sales", "cr", 286],
+    ["Rs.286 crore", "cr", 286],
+    ["Rs 286", "cr", 286],
+    ["about 286", "cr", 286],
+    ["28,600 lakh", "cr", 286],
+  ] as const)("%s (%s) -> %s", (text, unit, expected) => {
+    expect(parseAnswer(text, unit)).toBeCloseTo(expected, 6);
+  });
+
+  it("treats a question as not an answer", () => {
+    expect(parseAnswer("Is PBDIT 1,440?", "%")).toBeNull();
+    expect(parseAnswer("Can I see Q2 FY27 numbers?", "cr")).toBeNull();
+  });
+});
 
 describe("stages", () => {
   it("run in order and stop at done", () => {

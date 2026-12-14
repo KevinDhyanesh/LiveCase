@@ -21,7 +21,8 @@ export function createGeminiProvider(apiKey: string, model: string): AiProvider 
           systemInstruction: system,
           responseMimeType: "application/json",
           responseJsonSchema: jsonSchema,
-          temperature: 0.4,
+          // Give up after 25s so a hung call can't freeze the case; the interviewer then retries once.
+          abortSignal: AbortSignal.timeout(25_000),
         },
       });
       return response.text ?? "";

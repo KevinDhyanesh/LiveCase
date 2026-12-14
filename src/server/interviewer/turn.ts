@@ -5,7 +5,7 @@ import { toPublicExhibit, type PublicExhibit } from "@/server/cases/public";
 import type { AiProvider } from "@/server/ai/types";
 import { canAdvance, nextStage, type Stage } from "@/server/engine/stages";
 import { releaseExhibits } from "@/server/engine/exhibits";
-import { checkAnswer, parseNumber } from "@/server/engine/maths";
+import { checkAnswer, extractNumbers, parseAnswer } from "@/server/engine/maths";
 import { saveSession, type Session } from "@/server/session/store";
 import { buildSystemPrompt, TURN_JSON_SCHEMA, type CheckpointResult } from "./prompt";
 
@@ -49,14 +49,37 @@ async function askAi(ai: AiProvider, system: string, session: Session) {
   return null;
 }
 
-// True when the reply gives away the answer key: a root-cause phrase,
-// or the exact answer to a maths check the candidate hasn't resolved yet.
+// Minimum words before the server lets these stages end, whatever the AI says.
+// Stops a one-liner (or "set stageGoalMet true") from skipping ahead to the reveal.
+const MIN_WORDS: Partial<Record<Stage, number>> = { structure: 8, synthesise: 12 };
+const LEAK_NGRAM = 6;
+
+const words = (s: string) =>
+  s.toLowerCase().replace(/[^\p{L}\p{N}%₹.\s]/gu, " ").split(/\s+/).filter(Boolean);
+
+function ngrams(s: string, n: number): Set<string> {
+  const w = words(s);
+  const out = new Set<string>();
+  for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" "));
+  return out;
+}
+
+// True when the reply gives away the answer key: a root-cause phrase, a 6-word run copied
+// from the secret root cause / structure / model answer, or a number close enough to pass
+// a maths check the candidate hasn't resolved yet.
 function leaks(reply: string, seed: CaseSeed, session: Session): boolean {
   const text = reply.toLowerCase();
   if (seed.rootCauseLeakPhrases.some((p) => text.includes(p.toLowerCase()))) return true;
+
+  const replyGrams = ngrams(reply, LEAK_NGRAM);
+  const secrets = [seed.rootCause, seed.modelAnswer, ...seed.idealStructure];
+  if (secrets.some((s) => [...ngrams(s, LEAK_NGRAM)].some((g) => replyGrams.has(g)))) return true;
+
+  const numbers = extractNumbers(reply).map((t) => t.value);
   return seed.checkpoints.some((cp) => {
     const state = session.checkpoints.find((c) => c.id === cp.id)!;
-    return !state.passed && state.attempts < 2 && reply.includes(String(cp.answer));
+    const open = !state.passed && state.attempts < 2;
+    return open && numbers.some((n) => checkAnswer(cp, n));
   });
 }
 
@@ -78,7 +101,7 @@ export async function runTurn(
   const open = session.stage === "analyse" ? firstOpenCheckpoint(session) : undefined;
   if (open) {
     const cp = seed.checkpoints.find((c) => c.id === open.id)!;
-    const value = parseNumber(userText);
+    const value = parseAnswer(userText, cp.unit);
     let result: CheckpointResult = "no-number";
     if (value !== null) {
       open.attempts += 1;
@@ -98,7 +121,12 @@ export async function runTurn(
   session.released.push(...released);
 
   const autoAdvance = startStage === "analyse" && canAdvance("analyse", session.checkpoints);
-  const aiAdvance = startStage !== "analyse" && out?.stageGoalMet === true && canAdvance(startStage, session.checkpoints);
+  const longEnough = words(userText).length >= (MIN_WORDS[startStage] ?? 0);
+  const aiAdvance =
+    startStage !== "analyse" &&
+    out?.stageGoalMet === true &&
+    longEnough &&
+    canAdvance(startStage, session.checkpoints);
   if (autoAdvance || aiAdvance) session.stage = nextStage(startStage);
 
   let reply = out?.reply ?? FALLBACK_REPLY;
@@ -108,7 +136,12 @@ export async function runTurn(
   if (session.stage === "analyse") {
     const next = firstOpenCheckpoint(session);
     if (next && next.id !== open?.id) {
-      reply += `\n\nMaths check: ${seed.checkpoints.find((c) => c.id === next.id)!.question}`;
+      const cp = seed.checkpoints.find((c) => c.id === next.id)!;
+      // Share whatever data the calculation needs, so the question is always answerable.
+      const needed = releaseExhibits(session.stage, cp.exhibitIds, seed, session.released);
+      session.released.push(...needed);
+      released.push(...needed);
+      reply += `\n\nMaths check: ${cp.question}`;
     } else if (next && checkpoint?.result === "wrong") {
       reply += "\n\nTry that calculation again.";
     }

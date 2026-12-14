@@ -1,20 +1,55 @@
 import type { Checkpoint } from "@/server/cases/schema";
 
-// Finds the last number in the candidate's text, in ₹ crore or %.
-// "1,440" -> 1440, "₹286 crore" -> 286, "28,600 lakh" -> 286 (100 lakh = 1 crore).
-// A number glued to letters before it ("FY27", "Q2") is a label, not an answer, so it is skipped.
-const NUMBER = /(^|[^\w.])(-?)(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d+)?\s*(lakhs?|lacs?)?/gi;
+// "comparison" marks a number the candidate cites as a baseline ("down from 18.5%", "vs 7,336"),
+// so it isn't mistaken for their answer.
+type NumberToken = { value: number; percent: boolean; crore: boolean; comparison: boolean };
+const COMPARISON_BEFORE = /\b(from|vs\.?|versus|was|compared (to|with)|against)\s*$/i;
 
-export function parseNumber(text: string): number | null {
-  let last: number | null = null;
+// One number with what's around it: "₹286 crore", "Rs.286", "17.1%", "28,600 lakh", "1,440".
+// The lookbehind skips numbers glued to letters ("FY27", "Q2"): those are labels, not answers.
+const NUMBER =
+  /(?<![\w.])(₹\s*|rs\.?\s*)?(-?)(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d+)?\s*(%|percent\b|per cent\b|crores?\b|cr\b|lakhs?\b|lacs?\b)?/gi;
+
+export function extractNumbers(text: string): NumberToken[] {
+  const out: NumberToken[] = [];
   for (const m of text.matchAll(NUMBER)) {
-    const [, , minus, whole, frac = "", lakh] = m;
-    let n = Number(whole.replace(/,/g, "") + frac);
-    if (minus) n = -n;
-    if (lakh) n = n / 100;
-    if (Number.isFinite(n)) last = n;
+    const [, rupee, minus, whole, frac = "", suffix = ""] = m;
+    let value = Number(whole.replace(/,/g, "") + frac);
+    if (!Number.isFinite(value)) continue;
+    if (minus) value = -value;
+    const s = suffix.toLowerCase();
+    const lakh = s.startsWith("lakh") || s.startsWith("lac");
+    if (lakh) value /= 100; // 100 lakh = 1 crore
+    out.push({
+      value,
+      percent: s === "%" || s.startsWith("per"),
+      crore: Boolean(rupee) || lakh || s.startsWith("cr"),
+      comparison: COMPARISON_BEFORE.test(text.slice(Math.max(0, m.index - 20), m.index)),
+    });
   }
-  return last;
+  return out;
+}
+
+/** The last number in the text, ignoring units. */
+export function parseNumber(text: string): number | null {
+  return extractNumbers(text).at(-1)?.value ?? null;
+}
+
+/**
+ * The candidate's answer for a checkpoint in the given unit, or null.
+ * Prefers a number written with that unit ("17.1%", "₹286 crore"), so
+ * "17.1%, down from 18.5% last year" reads as 17.1. A question is never an answer.
+ */
+export function parseAnswer(text: string, unit: "%" | "cr"): number | null {
+  if (text.trim().endsWith("?")) return null;
+  const all = extractNumbers(text);
+  const answers = all.filter((t) => !t.comparison);
+  const tokens = answers.length ? answers : all;
+  const wantPercent = unit === "%";
+  const withUnit = tokens.filter((t) => (wantPercent ? t.percent : t.crore));
+  if (withUnit.length) return withUnit.at(-1)!.value;
+  const plain = tokens.filter((t) => !t.percent && !t.crore);
+  return plain.at(-1)?.value ?? null;
 }
 
 export function checkAnswer(cp: Checkpoint, value: number): boolean {
