@@ -1,0 +1,15 @@
+import "server-only";
+import { CaseSeedSchema, type CaseSeed } from "./schema";
+import { asianPaintsQ2Fy27 } from "./asian-paints-q2-fy27";
+
+// Validate every seed once at load, so a typo fails loudly instead of mid-case.
+const cases: Record<string, CaseSeed> = Object.fromEntries(
+  [asianPaintsQ2Fy27].map((c) => {
+    const parsed = CaseSeedSchema.parse(c);
+    return [parsed.id, parsed];
+  })
+);
+
+export function getCase(id: string): CaseSeed | undefined {
+  return Object.hasOwn(cases, id) ? cases[id] : undefined;
+}

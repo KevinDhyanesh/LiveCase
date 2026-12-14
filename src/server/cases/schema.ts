@@ -1,0 +1,54 @@
+import "server-only";
+import { z } from "zod";
+
+// Where a number came from: document + slide (as printed) + PDF page.
+export const SourceSchema = z.object({
+  doc: z.string().min(1),
+  url: z.url(),
+  slide: z.number().int().positive(),
+  pdfPage: z.number().int().positive(),
+});
+
+export const ExhibitSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  // Private: topics that make a question "relevant" to this exhibit (guides the AI).
+  unlockTopics: z.array(z.string()).min(1),
+  columns: z.array(z.string()).min(2),
+  rows: z.array(z.array(z.union([z.string(), z.number()]))).min(1),
+  unit: z.string(),
+  note: z.string().optional(),
+  source: SourceSchema,
+});
+
+export const CheckpointSchema = z.object({
+  id: z.string().min(1),
+  question: z.string().min(1),
+  unit: z.enum(["%", "cr"]),
+  // Private: the right answer and how far off still counts as right.
+  answer: z.number(),
+  tolerance: z.number().positive(),
+  workedAnswer: z.string().min(1),
+});
+
+export const CaseSeedSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  company: z.string().min(1),
+  caseType: z.string().min(1),
+  prompt: z.string().min(1),
+  timerMinutes: z.number().int().positive(),
+  exhibits: z.array(ExhibitSchema).min(1),
+  checkpoints: z.array(CheckpointSchema).min(1),
+  // ---- Private answer key: must never reach the browser before the case is done ----
+  rootCause: z.string().min(1),
+  rootCauseLeakPhrases: z.array(z.string().min(1)).min(1),
+  idealStructure: z.array(z.string()).min(1),
+  rubric: z.array(z.string()).min(1),
+  modelAnswer: z.string().min(1),
+});
+
+export type Source = z.infer<typeof SourceSchema>;
+export type Exhibit = z.infer<typeof ExhibitSchema>;
+export type Checkpoint = z.infer<typeof CheckpointSchema>;
+export type CaseSeed = z.infer<typeof CaseSeedSchema>;
