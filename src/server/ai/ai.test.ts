@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFakeProvider } from "./fake";
 import { getAiProvider } from "./index";
+import { withFallback } from "./fallback";
 
 describe("fake provider", () => {
   it("returns replies in order and records calls", async () => {
@@ -14,6 +15,25 @@ describe("fake provider", () => {
   it("throws when it runs out of replies", async () => {
     const ai = createFakeProvider([]);
     await expect(ai.generateJson({ system: "", messages: [], jsonSchema: {} })).rejects.toThrow();
+  });
+});
+
+describe("withFallback", () => {
+  const input = { system: "", messages: [], jsonSchema: {} };
+  it("uses the first provider when it works", async () => {
+    const a = createFakeProvider(["a"]);
+    const b = createFakeProvider(["b"]);
+    expect(await withFallback([a, b]).generateJson(input)).toBe("a");
+    expect(b.calls).toHaveLength(0);
+  });
+  it("moves to the next provider when one throws", async () => {
+    const broken = { generateJson: async () => { throw new Error("429 quota"); } };
+    expect(await withFallback([broken, createFakeProvider(["b"])]).generateJson(input)).toBe("b");
+  });
+  it("throws the last error when all fail", async () => {
+    const e1 = { generateJson: async () => { throw new Error("first"); } };
+    const e2 = { generateJson: async () => { throw new Error("second"); } };
+    await expect(withFallback([e1, e2]).generateJson(input)).rejects.toThrow("second");
   });
 });
 

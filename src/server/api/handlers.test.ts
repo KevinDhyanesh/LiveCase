@@ -61,6 +61,22 @@ describe("postMessage", () => {
     expect((await res.json()).error).toMatch(/GEMINI_API_KEY/);
   });
 
+  it("503s with a 'busy, try again' message when the AI provider fails", async () => {
+    const { sessionId } = await start();
+    const failing = { generateJson: async () => { throw new Error("503 high demand"); } };
+    const res = await postMessage(sessionId, { text: "What does PBDIT include?" }, failing);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toMatch(/try again/i);
+  });
+
+  it("explains a used-up Gemini quota and how to switch model", async () => {
+    const { sessionId } = await start();
+    const quota = { generateJson: async () => { throw new Error("429 You exceeded your current quota"); } };
+    const res = await postMessage(sessionId, { text: "hi" }, quota);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toMatch(/GEMINI_MODEL/);
+  });
+
   it("plays a full case without leaking the answer key before the end", async () => {
     const { sessionId } = await start();
     const script: [string, string][] = [

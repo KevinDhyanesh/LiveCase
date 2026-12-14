@@ -4,7 +4,7 @@ import { getCase } from "@/server/cases";
 import { toPublicCase } from "@/server/cases/public";
 import type { AiProvider } from "@/server/ai/types";
 import { createSession, getSession } from "@/server/session/store";
-import { runTurn } from "@/server/interviewer/turn";
+import { AiUnavailableError, runTurn } from "@/server/interviewer/turn";
 
 export const MAX_MESSAGE_CHARS = 2000;
 
@@ -56,6 +56,13 @@ export async function postMessage(
   try {
     return Response.json(await runTurn(session, text, ai, seed));
   } catch (err) {
+    if (err instanceof AiUnavailableError)
+      return error(
+        503,
+        err.reason === "quota"
+          ? "The AI interviewer didn't answer: your free Gemini limit for this model is used up. Your message wasn't counted. Wait a minute and try again, or set GEMINI_MODEL in .env.local to another model and restart."
+          : "The AI interviewer didn't answer (Google's Gemini service is busy or slow right now). Your message wasn't counted. Wait a few seconds and try again."
+      );
     console.error("[livecase] turn failed", { sessionId, err });
     return error(500, "Something went wrong. Please try that message again.");
   } finally {

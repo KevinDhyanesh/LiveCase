@@ -9,7 +9,21 @@ import { checkAnswer, extractNumbers, parseAnswer } from "@/server/engine/maths"
 import { saveSession, type Session } from "@/server/session/store";
 import { buildSystemPrompt, TURN_JSON_SCHEMA, type CheckpointResult } from "./prompt";
 
+// Used only when the AI's reply would give away the answer key. It is never used to hide an AI outage.
 export const FALLBACK_REPLY = "Let's keep going. Walk me through your next step.";
+
+/**
+ * The AI provider failed or kept returning unusable output. The turn was undone.
+ * reason: "quota" = free-tier limit used up (HTTP 429); "busy" = overloaded, timed out, or bad output.
+ */
+export class AiUnavailableError extends Error {
+  constructor(public readonly reason: "quota" | "busy") {
+    super(`AI provider unavailable (${reason})`);
+    this.name = "AiUnavailableError";
+  }
+}
+
+const isQuotaError = (err: unknown) => /\b429\b|quota|RESOURCE_EXHAUSTED/i.test(String(err));
 const DONE_REPLY = "This case is finished. Review the answer below, or start a new case.";
 
 const TurnOutput = z.object({
@@ -30,7 +44,12 @@ function firstOpenCheckpoint(session: Session) {
   return session.checkpoints.find((c) => !c.passed && c.attempts < 2);
 }
 
-async function askAi(ai: AiProvider, system: string, session: Session) {
+async function askAi(
+  ai: AiProvider,
+  system: string,
+  session: Session
+): Promise<{ ok: true; data: z.infer<typeof TurnOutput> } | { ok: false; quota: boolean }> {
+  let quota = false;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const raw = await ai.generateJson({
@@ -39,14 +58,15 @@ async function askAi(ai: AiProvider, system: string, session: Session) {
         jsonSchema: TURN_JSON_SCHEMA,
       });
       const parsed = TurnOutput.safeParse(JSON.parse(raw));
-      if (parsed.success) return parsed.data;
+      if (parsed.success) return { ok: true, data: parsed.data };
       console.warn("[livecase] AI reply did not match the schema", { attempt, sessionId: session.id });
     } catch (err) {
-      // Malformed JSON or a provider error: try once more, then fall back.
-      console.warn("[livecase] AI call failed", { attempt, sessionId: session.id, err });
+      // Malformed JSON or a provider error (e.g. 503 overloaded): try once more, then give up.
+      quota = isQuotaError(err);
+      console.warn("[livecase] AI call failed", { attempt, sessionId: session.id, err: String(err).slice(0, 300) });
     }
   }
-  return null;
+  return { ok: false, quota };
 }
 
 // Minimum words before the server lets these stages end, whatever the AI says.
@@ -93,6 +113,13 @@ export async function runTurn(
     return { reply: DONE_REPLY, stage: "done", newExhibits: [] };
   }
 
+  // Snapshot so a failed AI call can be undone: the candidate's message and any
+  // maths attempt must not count if no real reply came back.
+  const snapshot = {
+    historyLength: session.history.length,
+    checkpoints: session.checkpoints.map((c) => ({ ...c })),
+  };
+
   session.history.push({ role: "user", text: userText });
 
   // 1. The server marks any maths answer before the AI sees the turn.
@@ -113,7 +140,14 @@ export async function runTurn(
   }
 
   // 2. The AI writes the reply and suggests exhibits / stage progress.
-  const out = await askAi(ai, buildSystemPrompt(seed, session, checkpointForPrompt), session);
+  const answer = await askAi(ai, buildSystemPrompt(seed, session, checkpointForPrompt), session);
+  if (!answer.ok) {
+    session.history.length = snapshot.historyLength;
+    session.checkpoints = snapshot.checkpoints;
+    saveSession(session);
+    throw new AiUnavailableError(answer.quota ? "quota" : "busy");
+  }
+  const out = answer.data;
 
   // 3. The server applies its own rules to whatever the AI suggested.
   const startStage = session.stage;

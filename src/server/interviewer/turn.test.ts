@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { runTurn, FALLBACK_REPLY } from "./turn";
+import { runTurn, FALLBACK_REPLY, AiUnavailableError } from "./turn";
 import { createSession, getSession, resetSessions } from "@/server/session/store";
 import { createFakeProvider } from "@/server/ai/fake";
 import { getCase } from "@/server/cases";
@@ -55,13 +55,28 @@ describe("runTurn", () => {
     expect(r.newExhibits).toEqual([]);
   });
 
-  it("retries once on malformed JSON, then falls back", async () => {
+  it("retries once on malformed JSON, then reports the AI as unavailable (no fake reply)", async () => {
     const s = at("structure");
     const fake = createFakeProvider(["not json", "{\"reply\": 5}"]);
-    const r = await runTurn(s, "Revenue and cost", fake, seed);
+    await expect(runTurn(s, "Revenue and cost", fake, seed)).rejects.toBeInstanceOf(AiUnavailableError);
     expect(fake.calls).toHaveLength(2);
-    expect(r.reply).toBe(FALLBACK_REPLY);
-    expect(r.stage).toBe("structure");
+    expect(s.stage).toBe("structure");
+  });
+
+  it("says when the failure is a used-up quota rather than a busy service", async () => {
+    const s = at("clarify");
+    const quota = { generateJson: async () => { throw new Error('{"error":{"code":429,"message":"You exceeded your current quota"}}'); } };
+    await expect(runTurn(s, "hi", quota, seed)).rejects.toMatchObject({ reason: "quota" });
+    const busy = { generateJson: async () => { throw new Error('{"error":{"code":503}}'); } };
+    await expect(runTurn(s, "hi", busy, seed)).rejects.toMatchObject({ reason: "busy" });
+  });
+
+  it("when the AI provider fails, undoes the turn so the candidate can resend it", async () => {
+    const s = at("analyse");
+    const before = JSON.stringify({ h: s.history, c: s.checkpoints });
+    const failing = { generateJson: async () => { throw new Error("503 high demand"); } };
+    await expect(runTurn(s, "17.1%", failing, seed)).rejects.toBeInstanceOf(AiUnavailableError);
+    expect(JSON.stringify({ h: getSession(s.id)!.history, c: getSession(s.id)!.checkpoints })).toBe(before);
   });
 
   it("uses the retry when the second answer is valid", async () => {
