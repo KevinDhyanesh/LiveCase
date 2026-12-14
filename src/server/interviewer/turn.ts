@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CaseSeed } from "@/server/cases/schema";
 import { toPublicExhibit, type PublicExhibit } from "@/server/cases/public";
 import type { AiProvider } from "@/server/ai/types";
+import { AiUnavailableError, isQuotaError } from "@/server/ai/errors";
 import { canAdvance, nextStage, type Stage } from "@/server/engine/stages";
 import { releaseExhibits } from "@/server/engine/exhibits";
 import { checkAnswer, extractNumbers, parseAnswer } from "@/server/engine/maths";
@@ -12,18 +13,8 @@ import { buildSystemPrompt, TURN_JSON_SCHEMA, type CheckpointResult } from "./pr
 // Used only when the AI's reply would give away the answer key. It is never used to hide an AI outage.
 export const FALLBACK_REPLY = "Let's keep going. Walk me through your next step.";
 
-/**
- * The AI provider failed or kept returning unusable output. The turn was undone.
- * reason: "quota" = free-tier limit used up (HTTP 429); "busy" = overloaded, timed out, or bad output.
- */
-export class AiUnavailableError extends Error {
-  constructor(public readonly reason: "quota" | "busy") {
-    super(`AI provider unavailable (${reason})`);
-    this.name = "AiUnavailableError";
-  }
-}
-
-const isQuotaError = (err: unknown) => /\b429\b|quota|RESOURCE_EXHAUSTED/i.test(String(err));
+// Thrown when the AI fails; the turn is undone first.
+export { AiUnavailableError };
 const DONE_REPLY = "This case is finished. Review the answer below, or start a new case.";
 
 const TurnOutput = z.object({

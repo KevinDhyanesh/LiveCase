@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { CaseSeed } from "@/server/cases/schema";
 import type { CheckpointState, Stage } from "@/server/engine/stages";
 import type { AiMessage } from "@/server/ai/types";
+import type { Scorecard } from "@/server/scorecard/build";
 
 export type Session = {
   id: string;
@@ -12,6 +13,8 @@ export type Session = {
   checkpoints: CheckpointState[];
   history: AiMessage[];
   startedAt: number;
+  /** Built once after the case ends, then reused. */
+  scorecard?: Scorecard;
 };
 
 // In-memory only for now: sessions vanish when the server restarts.
