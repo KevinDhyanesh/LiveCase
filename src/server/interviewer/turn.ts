@@ -40,8 +40,10 @@ async function askAi(ai: AiProvider, system: string, session: Session) {
       });
       const parsed = TurnOutput.safeParse(JSON.parse(raw));
       if (parsed.success) return parsed.data;
-    } catch {
+      console.warn("[livecase] AI reply did not match the schema", { attempt, sessionId: session.id });
+    } catch (err) {
       // Malformed JSON or a provider error: try once more, then fall back.
+      console.warn("[livecase] AI call failed", { attempt, sessionId: session.id, err });
     }
   }
   return null;
