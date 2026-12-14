@@ -1,0 +1,192 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { StageBar } from "./stage-bar";
+import { Timer } from "./timer";
+import { ExhibitPanel } from "./exhibit-panel";
+import type { ChatMessage, PublicCase, PublicExhibit, Stage, TurnResult } from "./types";
+
+export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [stage, setStage] = useState<Stage>("clarify");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [exhibits, setExhibits] = useState<PublicExhibit[]>([]);
+  const [reveal, setReveal] = useState<TurnResult["reveal"]>();
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const started = useRef(false);
+  const bottom = useRef<HTMLDivElement>(null);
+
+  async function start() {
+    setError(null);
+    const res = await fetch("/api/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ caseId: caseInfo.id }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      setError("Could not start the case. Is the dev server running?");
+      return;
+    }
+    const data = await res.json();
+    setSessionId(data.sessionId);
+    setStage(data.stage);
+    setMessages([{ role: "interviewer", text: data.opening }]);
+    setExhibits([]);
+    setReveal(undefined);
+    setStartedAt(Date.now());
+  }
+
+  useEffect(() => {
+    // React runs effects twice in development; only start one session.
+    if (started.current) return;
+    started.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, reveal]);
+
+  async function send() {
+    const text = input.trim();
+    if (!text || !sessionId || sending) return;
+    setSending(true);
+    setError(null);
+    setMessages((m) => [...m, { role: "candidate", text }]);
+    setInput("");
+    try {
+      const res = await fetch(`/api/sessions/${sessionId}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong.");
+        setMessages((m) => m.slice(0, -1));
+        setInput(text);
+        return;
+      }
+      const turn = data as TurnResult;
+      setMessages((m) => [...m, { role: "interviewer", text: turn.reply }]);
+      setStage(turn.stage);
+      if (turn.newExhibits.length) setExhibits((e) => [...e, ...turn.newExhibits]);
+      if (turn.reveal) setReveal(turn.reveal);
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+      setMessages((m) => m.slice(0, -1));
+      setInput(text);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const done = stage === "done";
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-4 py-3">
+        <Link href="/" className="font-mono text-sm font-semibold">LiveCase</Link>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{caseInfo.title}</p>
+          <p className="text-xs text-muted-foreground">{caseInfo.company} · {caseInfo.caseType}</p>
+        </div>
+        <div className="ml-auto flex items-center gap-4">
+          <StageBar stage={stage} />
+          <Timer startedAt={startedAt} targetMinutes={caseInfo.timerMinutes} stopped={done} />
+        </div>
+      </header>
+
+      <main className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-2">
+        <section className="flex min-h-0 flex-col rounded-xl border border-border bg-card" aria-label="Interview">
+          <div className="min-h-0 flex-1 space-y-4 overflow-auto p-4" aria-live="polite">
+            {messages.map((m, i) => (
+              <div key={i} className={cn("flex", m.role === "candidate" && "justify-end")}>
+                <div
+                  className={cn(
+                    "max-w-[85%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-sm leading-relaxed",
+                    m.role === "interviewer" ? "bg-muted" : "bg-accent-brand/15"
+                  )}
+                >
+                  <p className="mb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    {m.role === "interviewer" ? "Interviewer" : "You"}
+                  </p>
+                  {m.text}
+                </div>
+              </div>
+            ))}
+            {sending && <p className="text-sm text-muted-foreground">Interviewer is thinking…</p>}
+            {reveal && (
+              <div className="rounded-xl border border-accent-brand/40 p-4 text-sm">
+                <h3 className="font-semibold text-accent-brand">The answer</h3>
+                <p className="mt-2">{reveal.rootCause}</p>
+                <h4 className="mt-4 font-semibold">Worked maths</h4>
+                <ul className="mt-1 list-disc space-y-1 pl-5 font-mono text-xs">
+                  {reveal.workedMaths.map((w) => <li key={w}>{w}</li>)}
+                </ul>
+                <h4 className="mt-4 font-semibold">Model answer</h4>
+                <p className="mt-1 text-muted-foreground">{reveal.modelAnswer}</p>
+                <Button className="mt-4" variant="outline" onClick={() => void start()}>Try the case again</Button>
+              </div>
+            )}
+            <div ref={bottom} />
+          </div>
+
+          {error && <p role="alert" className="border-t border-border px-4 py-2 text-sm text-destructive">{error}</p>}
+
+          <form
+            className="flex items-end gap-2 border-t border-border p-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send();
+            }}
+          >
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+              rows={2}
+              maxLength={2000}
+              disabled={!sessionId || done}
+              placeholder={done ? "Case finished." : "Ask a question or share your thinking. Enter to send, Shift+Enter for a new line."}
+              aria-label="Your message"
+              className="min-h-11 flex-1 resize-none rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+            />
+            <Button type="submit" size="icon-lg" disabled={!input.trim() || sending || !sessionId || done} aria-label="Send">
+              <ArrowUp />
+            </Button>
+          </form>
+        </section>
+
+        <div className="flex min-h-0 flex-col gap-4">
+          <ExhibitPanel exhibits={exhibits} totalCount={caseInfo.exhibits.length} />
+          <details className="rounded-xl border border-border bg-card">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Scratchpad</summary>
+            <textarea
+              aria-label="Scratchpad"
+              placeholder="Rough working. Only you can see this, and it isn't saved."
+              className="h-40 w-full resize-y border-t border-border bg-transparent p-4 font-mono text-sm outline-none"
+            />
+          </details>
+        </div>
+      </main>
+
+      <footer className="px-4 pb-3 text-xs text-muted-foreground">
+        Simplified for practice. Not investment advice. Not affiliated with any consulting firm.
+      </footer>
+    </div>
+  );
+}

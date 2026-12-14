@@ -47,9 +47,9 @@ export default function Home() {
         </p>
 
         <div className="mt-10">
-          {/* The one call to action. /cases is a placeholder until the case picker is built. */}
+          {/* The one call to action. Goes straight to the first case until the case picker exists. */}
           <Link
-            href="/cases"
+            href="/case/asian-paints-q2-fy27"
             className={cn(
               buttonVariants({ size: "lg" }),
               "h-12 gap-2 rounded-full bg-accent-brand px-6 text-base font-semibold text-black hover:bg-accent-brand/85"
