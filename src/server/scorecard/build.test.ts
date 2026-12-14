@@ -1,14 +1,14 @@
-import { beforeEach, describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { buildScorecard } from "./build";
 import { AiUnavailableError } from "@/server/ai/errors";
-import { createSession, resetSessions, type Session } from "@/server/session/store";
+import { newSession, type Session } from "@/server/session/store";
 import { createFakeProvider } from "@/server/ai/fake";
 import { getCase } from "@/server/cases";
 
 const seed = getCase("asian-paints-q2-fy27")!;
 
 function finished(): Session {
-  const s = createSession(seed);
+  const s = newSession("user-1", seed);
   s.stage = "done";
   s.released = seed.exhibits.map((e) => e.id);
   s.checkpoints = [
@@ -27,7 +27,6 @@ function finished(): Session {
 
 const skill = (id: string, score: unknown, quotes: string[] = [], feedback = "Do X better.") => ({ id, score, quotes, feedback });
 
-beforeEach(() => resetSessions());
 
 describe("buildScorecard", () => {
   it("scores maths on the server and ignores the AI's maths score", async () => {
@@ -93,7 +92,7 @@ describe("buildScorecard", () => {
   });
 
   it("works when the candidate barely wrote anything", async () => {
-    const s = createSession(seed);
+    const s = newSession("user-1", seed);
     s.stage = "done";
     const ai = createFakeProvider([JSON.stringify({ skills: [skill("structure", 2, ["anything at all here"])] })]);
     const card = await buildScorecard(seed, s, ai);

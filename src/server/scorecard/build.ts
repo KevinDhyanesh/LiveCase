@@ -1,9 +1,9 @@
-import "server-only";
+﻿import "server-only";
 import { z } from "zod";
 import type { CaseSeed, Source } from "@/server/cases/schema";
 import type { AiProvider } from "@/server/ai/types";
 import { AiUnavailableError, isQuotaError } from "@/server/ai/errors";
-import type { Session } from "@/server/session/store";
+import type { Session } from "@/server/session/types";
 import { SKILLS, mathsScore, verifyQuotes, type SkillId } from "./score";
 
 export type ScorecardSkill = { id: SkillId; label: string; score: number; quotes: string[]; feedback: string };

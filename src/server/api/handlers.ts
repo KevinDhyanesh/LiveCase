@@ -1,27 +1,32 @@
 ﻿import "server-only";
 import { z } from "zod";
 import { getCase } from "@/server/cases";
-import { toPublicCase } from "@/server/cases/public";
+import { toPublicCase, toPublicExhibit } from "@/server/cases/public";
+import type { CaseSeed } from "@/server/cases/schema";
 import type { AiProvider } from "@/server/ai/types";
-import { createSession, getSession, saveSession } from "@/server/session/store";
-import { runTurn } from "@/server/interviewer/turn";
 import { AiUnavailableError } from "@/server/ai/errors";
+import type { Session, SessionRepository } from "@/server/session/types";
+import { runTurn } from "@/server/interviewer/turn";
 import { buildScorecard } from "@/server/scorecard/build";
 
 export const MAX_MESSAGE_CHARS = 2000;
 
+/** Everything a handler needs: where sessions live, the AI, and who is signed in (null = signed out). */
+export type Ctx = { repo: SessionRepository; ai: AiProvider | null; userId: string | null };
+
 const StartBody = z.object({ caseId: z.string().min(1) });
 const MessageBody = z.object({ text: z.string() });
 
-const error = (status: number, message: string) =>
-  Response.json({ error: message }, { status });
+const error = (status: number, message: string) => Response.json({ error: message }, { status });
 
-// Sessions currently handling a turn: a second message waits for the first to finish.
-// On globalThis, like the session store, so dev hot reload doesn't reset it.
+const SIGNED_OUT = "Please sign in to play a case.";
+const NOT_FOUND = "This case session wasn't found. Please start a new case.";
+const NO_AI = "The AI interviewer is not set up. Add GEMINI_API_KEY to .env.local and restart.";
+
+// Sessions currently handling a request, so a second click waits for the first.
+// On globalThis so dev hot reload doesn't reset it.
 const g = globalThis as unknown as { __livecaseBusy?: Set<string> };
 const busy = (g.__livecaseBusy ??= new Set<string>());
-
-const NO_AI = "The AI interviewer is not set up. Add GEMINI_API_KEY to .env.local and restart.";
 
 function aiUnavailable(err: AiUnavailableError, note: string): Response {
   return error(
@@ -32,22 +37,113 @@ function aiUnavailable(err: AiUnavailableError, note: string): Response {
   );
 }
 
-export async function getScorecard(sessionId: string, ai: AiProvider | null): Promise<Response> {
-  const session = getSession(sessionId);
-  if (!session) return error(404, "This case session has expired (the server restarted). Please start a new case.");
+// Loads a session only for its owner. Someone else's session looks exactly like a missing one.
+async function loadOwned(
+  ctx: Ctx,
+  sessionId: string
+): Promise<{ session: Session; seed: CaseSeed } | Response> {
+  if (!ctx.userId) return error(401, SIGNED_OUT);
+  const session = await ctx.repo.get(sessionId).catch(() => undefined);
+  if (!session || session.userId !== ctx.userId) return error(404, NOT_FOUND);
+  const seed = getCase(session.caseId);
+  if (!seed) return error(404, NOT_FOUND);
+  return { session, seed };
+}
+
+function revealFor(session: Session, seed: CaseSeed) {
+  if (session.stage !== "done") return undefined;
+  return {
+    rootCause: seed.rootCause,
+    modelAnswer: seed.modelAnswer,
+    workedMaths: seed.checkpoints.map((c) => c.workedAnswer),
+  };
+}
+
+export async function startSession(body: unknown, ctx: Ctx): Promise<Response> {
+  if (!ctx.userId) return error(401, SIGNED_OUT);
+  const parsed = StartBody.safeParse(body);
+  if (!parsed.success) return error(400, "Send { caseId }.");
+  const seed = getCase(parsed.data.caseId);
+  if (!seed) return error(404, "That case does not exist.");
+  try {
+    const session = await ctx.repo.create(
+      ctx.userId,
+      seed.id,
+      { role: "model", text: seed.prompt },
+      seed.checkpoints.map((c) => c.id)
+    );
+    return Response.json(
+      { sessionId: session.id, case: toPublicCase(seed), stage: session.stage, opening: seed.prompt },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error("[livecase] could not create session", { err });
+    return error(500, "Could not start the case. Please try again.");
+  }
+}
+
+/** Everything the case room needs to resume a saved case. The answer key appears only once done. */
+export async function getSessionState(sessionId: string, ctx: Ctx): Promise<Response> {
+  const loaded = await loadOwned(ctx, sessionId);
+  if (loaded instanceof Response) return loaded;
+  const { session, seed } = loaded;
+  return Response.json({
+    sessionId: session.id,
+    case: toPublicCase(seed),
+    stage: session.stage,
+    startedAt: session.startedAt,
+    messages: session.history.map((m) => ({
+      role: m.role === "user" ? "candidate" : "interviewer",
+      text: m.text,
+    })),
+    exhibits: session.released.map((id) => toPublicExhibit(seed.exhibits.find((e) => e.id === id)!)),
+    reveal: revealFor(session, seed),
+  });
+}
+
+export async function postMessage(sessionId: string, body: unknown, ctx: Ctx): Promise<Response> {
+  if (!ctx.userId) return error(401, SIGNED_OUT);
+  const parsed = MessageBody.safeParse(body);
+  if (!parsed.success) return error(400, "Send { text }.");
+  const text = parsed.data.text.trim();
+  if (!text) return error(400, "Type a message first.");
+  if (text.length > MAX_MESSAGE_CHARS) return error(400, `Keep messages under ${MAX_MESSAGE_CHARS} characters.`);
+
+  const loaded = await loadOwned(ctx, sessionId);
+  if (loaded instanceof Response) return loaded;
+  const { session, seed } = loaded;
+  if (!ctx.ai) return error(503, NO_AI);
+  if (busy.has(sessionId)) return error(409, "Still replying to your last message.");
+
+  busy.add(sessionId);
+  try {
+    const result = await runTurn(session, text, ctx.ai, seed);
+    await ctx.repo.save(session);
+    return Response.json(result);
+  } catch (err) {
+    if (err instanceof AiUnavailableError) return aiUnavailable(err, "Your message wasn't counted.");
+    console.error("[livecase] turn failed", { sessionId, err });
+    return error(500, "Something went wrong. Please try that message again.");
+  } finally {
+    busy.delete(sessionId);
+  }
+}
+
+export async function getScorecard(sessionId: string, ctx: Ctx): Promise<Response> {
+  const loaded = await loadOwned(ctx, sessionId);
+  if (loaded instanceof Response) return loaded;
+  const { session, seed } = loaded;
   if (session.scorecard) return Response.json(session.scorecard);
   if (session.stage !== "done") return error(409, "Finish the case first to see your scorecard.");
-  const seed = getCase(session.caseId);
-  if (!seed) return error(404, "That case no longer exists.");
-  if (!ai) return error(503, NO_AI);
+  if (!ctx.ai) return error(503, NO_AI);
 
   const key = `${sessionId}:scorecard`;
   if (busy.has(key)) return error(409, "Your scorecard is still being written.");
   busy.add(key);
   try {
-    session.scorecard = await buildScorecard(seed, session, ai);
-    saveSession(session);
-    return Response.json(session.scorecard);
+    const card = await buildScorecard(seed, session, ctx.ai);
+    await ctx.repo.saveScorecard(session, card);
+    return Response.json(card);
   } catch (err) {
     if (err instanceof AiUnavailableError) return aiUnavailable(err, "Your case result is safe.");
     console.error("[livecase] scorecard failed", { sessionId, err });
@@ -57,47 +153,15 @@ export async function getScorecard(sessionId: string, ai: AiProvider | null): Pr
   }
 }
 
-export function startSession(body: unknown): Response {
-  const parsed = StartBody.safeParse(body);
-  if (!parsed.success) return error(400, "Send { caseId }.");
-  const seed = getCase(parsed.data.caseId);
-  if (!seed) return error(404, "That case does not exist.");
-  const session = createSession(seed);
-  return Response.json(
-    { sessionId: session.id, case: toPublicCase(seed), stage: session.stage, opening: seed.prompt },
-    { status: 201 }
-  );
-}
-
-export async function postMessage(
-  sessionId: string,
-  body: unknown,
-  ai: AiProvider | null
-): Promise<Response> {
-  const parsed = MessageBody.safeParse(body);
-  if (!parsed.success) return error(400, "Send { text }.");
-  const text = parsed.data.text.trim();
-  if (!text) return error(400, "Type a message first.");
-  if (text.length > MAX_MESSAGE_CHARS)
-    return error(400, `Keep messages under ${MAX_MESSAGE_CHARS} characters.`);
-
-  const session = getSession(sessionId);
-  if (!session)
-    return error(404, "This case session has expired (the server restarted). Please start a new case.");
-  const seed = getCase(session.caseId);
-  if (!seed) return error(404, "That case no longer exists. Please start a new case.");
-  if (!ai)
-    return error(503, NO_AI);
-  if (busy.has(sessionId)) return error(409, "Still replying to your last message.");
-
-  busy.add(sessionId);
+export async function listHistory(ctx: Ctx): Promise<Response> {
+  if (!ctx.userId) return error(401, SIGNED_OUT);
   try {
-    return Response.json(await runTurn(session, text, ai, seed));
+    const rows = await ctx.repo.listForUser(ctx.userId);
+    return Response.json({
+      sessions: rows.map((r) => ({ ...r, caseTitle: getCase(r.caseId)?.title ?? r.caseId })),
+    });
   } catch (err) {
-    if (err instanceof AiUnavailableError) return aiUnavailable(err, "Your message wasn't counted.");
-    console.error("[livecase] turn failed", { sessionId, err });
-    return error(500, "Something went wrong. Please try that message again.");
-  } finally {
-    busy.delete(sessionId);
+    console.error("[livecase] history failed", { err });
+    return error(500, "Could not load your history. Please try again.");
   }
 }

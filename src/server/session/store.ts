@@ -1,49 +1,72 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { CaseSeed } from "@/server/cases/schema";
-import type { CheckpointState, Stage } from "@/server/engine/stages";
-import type { AiMessage } from "@/server/ai/types";
-import type { Scorecard } from "@/server/scorecard/build";
+import type { Session, SessionRepository, SessionSummary } from "./types";
 
-export type Session = {
-  id: string;
-  caseId: string;
-  stage: Stage;
-  released: string[];
-  checkpoints: CheckpointState[];
-  history: AiMessage[];
-  startedAt: number;
-  /** Built once after the case ends, then reused. */
-  scorecard?: Scorecard;
-};
+export type { Session, SessionRepository, SessionSummary } from "./types";
 
-// In-memory only for now: sessions vanish when the server restarts.
-// Kept on globalThis so Next.js hot reload in dev doesn't wipe them. Supabase replaces this in Batch 3.
-const g = globalThis as unknown as { __livecaseSessions?: Map<string, Session> };
-const sessions = (g.__livecaseSessions ??= new Map<string, Session>());
-
-export function createSession(seed: CaseSeed): Session {
-  const session: Session = {
-    id: randomUUID(),
+/** A fresh, unsaved session object (used by repositories and tests). */
+export function newSession(userId: string, seed: CaseSeed, id: string = randomUUID()): Session {
+  return {
+    id,
+    userId,
     caseId: seed.id,
     stage: "clarify",
     released: [],
     checkpoints: seed.checkpoints.map((c) => ({ id: c.id, attempts: 0, passed: false })),
     history: [{ role: "model", text: seed.prompt }],
     startedAt: Date.now(),
+    savedMessages: 0,
   };
-  sessions.set(session.id, session);
-  return session;
 }
 
-export function getSession(id: string): Session | undefined {
-  return sessions.get(id);
-}
+const clone = (s: Session): Session => structuredClone(s);
 
-export function saveSession(session: Session): void {
-  sessions.set(session.id, session);
-}
-
-export function resetSessions(): void {
-  sessions.clear();
+// In-memory repository: used by tests. Stores copies, so a test only sees what was saved.
+export function createMemoryRepository(): SessionRepository & { size(): number } {
+  const rows = new Map<string, Session>();
+  return {
+    size: () => rows.size,
+    async create(userId, caseId, opening, checkpointIds) {
+      const s: Session = {
+        id: randomUUID(),
+        userId,
+        caseId,
+        stage: "clarify",
+        released: [],
+        checkpoints: checkpointIds.map((id) => ({ id, attempts: 0, passed: false })),
+        history: [opening],
+        startedAt: Date.now(),
+        savedMessages: 1,
+      };
+      rows.set(s.id, clone(s));
+      return s;
+    },
+    async get(id) {
+      const s = rows.get(id);
+      return s ? clone(s) : undefined;
+    },
+    async save(session) {
+      session.savedMessages = session.history.length;
+      rows.set(session.id, clone(session));
+    },
+    async saveScorecard(session, card) {
+      session.scorecard = card;
+      rows.set(session.id, clone(session));
+    },
+    async listForUser(userId) {
+      return [...rows.values()]
+        .filter((s) => s.userId === userId)
+        .sort((a, b) => b.startedAt - a.startedAt)
+        .map(
+          (s): SessionSummary => ({
+            id: s.id,
+            caseId: s.caseId,
+            stage: s.stage,
+            startedAt: s.startedAt,
+            overall: s.scorecard?.overall ?? null,
+          })
+        );
+    },
+  };
 }

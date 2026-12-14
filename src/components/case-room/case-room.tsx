@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +11,48 @@ import { ExhibitPanel } from "./exhibit-panel";
 import { ScorecardCard } from "./scorecard-card";
 import type { ChatMessage, PublicCase, PublicExhibit, Stage, TurnResult } from "./types";
 
-export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
+type Loaded =
+  | {
+      ok: true;
+      sessionId: string;
+      stage: Stage;
+      messages: ChatMessage[];
+      exhibits: PublicExhibit[];
+      reveal: TurnResult["reveal"];
+      startedAt: number;
+      isNew: boolean;
+    }
+  | { ok: false; error: string; expired: boolean };
+
+// Fetching is kept apart from React state, so the mount effect only sets state after the response.
+async function fetchNewSession(caseId: string): Promise<Loaded> {
+  const res = await fetch("/api/sessions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ caseId }),
+  }).catch(() => null);
+  const data = await res?.json().catch(() => null);
+  if (!res?.ok) return { ok: false, error: data?.error ?? "Could not start the case. Is the dev server running?", expired: false };
+  return {
+    ok: true,
+    sessionId: data.sessionId,
+    stage: data.stage,
+    messages: [{ role: "interviewer", text: data.opening }],
+    exhibits: [],
+    reveal: undefined,
+    startedAt: Date.now(),
+    isNew: true,
+  };
+}
+
+async function fetchSavedSession(id: string): Promise<Loaded> {
+  const res = await fetch(`/api/sessions/${encodeURIComponent(id)}`).catch(() => null);
+  const data = await res?.json().catch(() => null);
+  if (!res?.ok) return { ok: false, error: data?.error ?? "Could not load that case.", expired: true };
+  return { ok: true, ...data, isNew: false };
+}
+
+export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeId?: string }) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [stage, setStage] = useState<Stage>("clarify");
@@ -25,32 +66,33 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
   const started = useRef(false);
   const bottom = useRef<HTMLDivElement>(null);
 
-  async function start() {
-    setError(null);
-    setExpired(false);
-    const res = await fetch("/api/sessions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ caseId: caseInfo.id }),
-    }).catch(() => null);
-    if (!res?.ok) {
-      setError("Could not start the case. Is the dev server running?");
+  function apply(r: Loaded) {
+    if (!r.ok) {
+      setError(r.error);
+      setExpired(r.expired);
       return;
     }
-    const data = await res.json();
-    setSessionId(data.sessionId);
-    setStage(data.stage);
-    setMessages([{ role: "interviewer", text: data.opening }]);
-    setExhibits([]);
-    setReveal(undefined);
-    setStartedAt(Date.now());
+    setSessionId(r.sessionId);
+    setStage(r.stage);
+    setMessages(r.messages);
+    setExhibits(r.exhibits);
+    setReveal(r.reveal);
+    setStartedAt(r.startedAt);
+    // Put the session in the address bar, so a reload resumes this case instead of starting a new one.
+    if (r.isNew) window.history.replaceState(null, "", `?session=${r.sessionId}`);
+  }
+
+  function restart() {
+    setError(null);
+    setExpired(false);
+    void fetchNewSession(caseInfo.id).then(apply);
   }
 
   useEffect(() => {
-    // React runs effects twice in development; only start one session.
+    // React runs effects twice in development; only start (or load) one session.
     if (started.current) return;
     started.current = true;
-    void start();
+    void (resumeId ? fetchSavedSession(resumeId) : fetchNewSession(caseInfo.id)).then(apply);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -99,9 +141,10 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
     <div className="flex h-dvh flex-col">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border px-4 py-3">
         <Link href="/" className="font-mono text-sm font-semibold">LiveCase</Link>
+        <Link href="/history" className="text-sm text-muted-foreground hover:text-foreground">Your cases</Link>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{caseInfo.title}</p>
-          <p className="text-xs text-muted-foreground">{caseInfo.company} · {caseInfo.caseType}</p>
+          <p className="text-xs text-muted-foreground">{caseInfo.company} Â· {caseInfo.caseType}</p>
         </div>
         <div className="ml-auto flex items-center gap-4">
           <StageBar stage={stage} />
@@ -127,7 +170,7 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
                 </div>
               </div>
             ))}
-            {sending && <p className="text-sm text-muted-foreground">Interviewer is thinking…</p>}
+            {sending && <p className="text-sm text-muted-foreground">Interviewer is thinkingâ€¦</p>}
             {reveal && (
               <div className="rounded-xl border border-accent-brand/40 p-4 text-sm">
                 <h3 className="font-semibold text-accent-brand">The answer</h3>
@@ -138,7 +181,7 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
                 </ul>
                 <h4 className="mt-4 font-semibold">Model answer</h4>
                 <p className="mt-1 text-muted-foreground">{reveal.modelAnswer}</p>
-                <Button className="mt-4" variant="outline" onClick={() => void start()}>Try the case again</Button>
+                <Button className="mt-4" variant="outline" onClick={() => void restart()}>Try the case again</Button>
               </div>
             )}
             {reveal && sessionId && <ScorecardCard key={sessionId} sessionId={sessionId} />}
@@ -149,7 +192,7 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
             <div role="alert" className="flex items-center gap-3 border-t border-border px-4 py-2 text-sm text-destructive">
               <p>{error}</p>
               {expired && (
-                <Button size="sm" variant="outline" onClick={() => void start()}>Start a new case</Button>
+                <Button size="sm" variant="outline" onClick={() => void restart()}>Start a new case</Button>
               )}
             </div>
           )}

@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 import { z } from "zod";
 import type { CaseSeed } from "@/server/cases/schema";
 import { toPublicExhibit, type PublicExhibit } from "@/server/cases/public";
@@ -7,7 +7,7 @@ import { AiUnavailableError, isQuotaError } from "@/server/ai/errors";
 import { canAdvance, nextStage, type Stage } from "@/server/engine/stages";
 import { releaseExhibits } from "@/server/engine/exhibits";
 import { checkAnswer, extractNumbers, parseAnswer } from "@/server/engine/maths";
-import { saveSession, type Session } from "@/server/session/store";
+import type { Session } from "@/server/session/types";
 import { buildSystemPrompt, TURN_JSON_SCHEMA, type CheckpointResult } from "./prompt";
 
 // Used only when the AI's reply would give away the answer key. It is never used to hide an AI outage.
@@ -66,7 +66,7 @@ const MIN_WORDS: Partial<Record<Stage, number>> = { structure: 8, synthesise: 12
 const LEAK_NGRAM = 6;
 
 const words = (s: string) =>
-  s.toLowerCase().replace(/[^\p{L}\p{N}%₹.\s]/gu, " ").split(/\s+/).filter(Boolean);
+  s.toLowerCase().replace(/[^\p{L}\p{N}%â‚¹.\s]/gu, " ").split(/\s+/).filter(Boolean);
 
 function ngrams(s: string, n: number): Set<string> {
   const w = words(s);
@@ -135,7 +135,6 @@ export async function runTurn(
   if (!answer.ok) {
     session.history.length = snapshot.historyLength;
     session.checkpoints = snapshot.checkpoints;
-    saveSession(session);
     throw new AiUnavailableError(answer.quota ? "quota" : "busy");
   }
   const out = answer.data;
@@ -176,7 +175,6 @@ export async function runTurn(
   }
 
   session.history.push({ role: "model", text: reply });
-  saveSession(session);
 
   const result: TurnResult = {
     reply,

@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { runTurn, FALLBACK_REPLY, AiUnavailableError } from "./turn";
-import { createSession, getSession, resetSessions } from "@/server/session/store";
+import { newSession } from "@/server/session/store";
 import { createFakeProvider } from "@/server/ai/fake";
 import { getCase } from "@/server/cases";
 import { expectNoPrivate } from "@/test/private";
-import type { Session } from "@/server/session/store";
+import type { Session } from "@/server/session/types";
 
 const seed = getCase("asian-paints-q2-fy27")!;
 
@@ -20,23 +20,22 @@ function ai(
 }
 
 function at(stage: Session["stage"]): Session {
-  const s = createSession(seed);
+  const s = newSession("user-1", seed);
   s.stage = stage;
   return s;
 }
 
-beforeEach(() => resetSessions());
 
 describe("runTurn", () => {
   it("moves clarify -> structure when the AI says the goal is met", async () => {
-    const s = createSession(seed);
+    const s = newSession("user-1", seed);
     const r = await runTurn(s, "Is this standalone only?", createFakeProvider([ai("Yes, standalone.", { stageGoalMet: true })]), seed);
     expect(r.stage).toBe("structure");
-    expect(getSession(s.id)!.stage).toBe("structure");
+    expect(s.stage).toBe("structure");
   });
 
   it("does not release exhibits during clarify", async () => {
-    const s = createSession(seed);
+    const s = newSession("user-1", seed);
     const r = await runTurn(s, "Can I see the P&L?", createFakeProvider([ai("Not yet.", { requestedExhibits: ["standalone-summary"] })]), seed);
     expect(r.newExhibits).toEqual([]);
   });
@@ -76,7 +75,7 @@ describe("runTurn", () => {
     const before = JSON.stringify({ h: s.history, c: s.checkpoints });
     const failing = { generateJson: async () => { throw new Error("503 high demand"); } };
     await expect(runTurn(s, "17.1%", failing, seed)).rejects.toBeInstanceOf(AiUnavailableError);
-    expect(JSON.stringify({ h: getSession(s.id)!.history, c: getSession(s.id)!.checkpoints })).toBe(before);
+    expect(JSON.stringify({ h: s.history, c: s.checkpoints })).toBe(before);
   });
 
   it("uses the retry when the second answer is valid", async () => {
@@ -123,7 +122,7 @@ describe("runTurn", () => {
   it("moves to synthesise once all checkpoints are resolved", async () => {
     const s = at("analyse");
     await runTurn(s, "17.1%", createFakeProvider([ai("Right.")]), seed);
-    const r = await runTurn(s, "about ₹286 crore", createFakeProvider([ai("Right. Now give me your recommendation.")]), seed);
+    const r = await runTurn(s, "about â‚¹286 crore", createFakeProvider([ai("Right. Now give me your recommendation.")]), seed);
     expect(r.checkpoint).toEqual({ id: "gross-profit-lost", result: "correct" });
     expect(r.stage).toBe("synthesise");
   });

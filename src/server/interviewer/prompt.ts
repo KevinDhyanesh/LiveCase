@@ -1,6 +1,6 @@
-import "server-only";
+﻿import "server-only";
 import type { CaseSeed } from "@/server/cases/schema";
-import type { Session } from "@/server/session/store";
+import type { Session } from "@/server/session/types";
 
 export type CheckpointResult = "correct" | "wrong" | "no-number";
 
