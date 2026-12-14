@@ -1,0 +1,135 @@
+import "server-only";
+import { z } from "zod";
+import type { CaseSeed } from "@/server/cases/schema";
+import { toPublicExhibit, type PublicExhibit } from "@/server/cases/public";
+import type { AiProvider } from "@/server/ai/types";
+import { canAdvance, nextStage, type Stage } from "@/server/engine/stages";
+import { releaseExhibits } from "@/server/engine/exhibits";
+import { checkAnswer, parseNumber } from "@/server/engine/maths";
+import { saveSession, type Session } from "@/server/session/store";
+import { buildSystemPrompt, TURN_JSON_SCHEMA, type CheckpointResult } from "./prompt";
+
+export const FALLBACK_REPLY = "Let's keep going. Walk me through your next step.";
+const DONE_REPLY = "This case is finished. Review the answer below, or start a new case.";
+
+const TurnOutput = z.object({
+  reply: z.string().min(1),
+  requestedExhibits: z.array(z.string()).default([]),
+  stageGoalMet: z.boolean().default(false),
+});
+
+export type TurnResult = {
+  reply: string;
+  stage: Stage;
+  newExhibits: PublicExhibit[];
+  checkpoint?: { id: string; result: CheckpointResult };
+  reveal?: { rootCause: string; modelAnswer: string; workedMaths: string[] };
+};
+
+function firstOpenCheckpoint(session: Session) {
+  return session.checkpoints.find((c) => !c.passed && c.attempts < 2);
+}
+
+async function askAi(ai: AiProvider, system: string, session: Session) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const raw = await ai.generateJson({
+        system,
+        messages: session.history,
+        jsonSchema: TURN_JSON_SCHEMA,
+      });
+      const parsed = TurnOutput.safeParse(JSON.parse(raw));
+      if (parsed.success) return parsed.data;
+    } catch {
+      // Malformed JSON or a provider error: try once more, then fall back.
+    }
+  }
+  return null;
+}
+
+// True when the reply gives away the answer key: a root-cause phrase,
+// or the exact answer to a maths check the candidate hasn't resolved yet.
+function leaks(reply: string, seed: CaseSeed, session: Session): boolean {
+  const text = reply.toLowerCase();
+  if (seed.rootCauseLeakPhrases.some((p) => text.includes(p.toLowerCase()))) return true;
+  return seed.checkpoints.some((cp) => {
+    const state = session.checkpoints.find((c) => c.id === cp.id)!;
+    return !state.passed && state.attempts < 2 && reply.includes(String(cp.answer));
+  });
+}
+
+export async function runTurn(
+  session: Session,
+  userText: string,
+  ai: AiProvider,
+  seed: CaseSeed
+): Promise<TurnResult> {
+  if (session.stage === "done") {
+    return { reply: DONE_REPLY, stage: "done", newExhibits: [] };
+  }
+
+  session.history.push({ role: "user", text: userText });
+
+  // 1. The server marks any maths answer before the AI sees the turn.
+  let checkpoint: TurnResult["checkpoint"];
+  let checkpointForPrompt: { question: string; result: CheckpointResult } | undefined;
+  const open = session.stage === "analyse" ? firstOpenCheckpoint(session) : undefined;
+  if (open) {
+    const cp = seed.checkpoints.find((c) => c.id === open.id)!;
+    const value = parseNumber(userText);
+    let result: CheckpointResult = "no-number";
+    if (value !== null) {
+      open.attempts += 1;
+      open.passed = checkAnswer(cp, value);
+      result = open.passed ? "correct" : "wrong";
+    }
+    checkpoint = { id: cp.id, result };
+    checkpointForPrompt = { question: cp.question, result };
+  }
+
+  // 2. The AI writes the reply and suggests exhibits / stage progress.
+  const out = await askAi(ai, buildSystemPrompt(seed, session, checkpointForPrompt), session);
+
+  // 3. The server applies its own rules to whatever the AI suggested.
+  const startStage = session.stage;
+  const released = out ? releaseExhibits(startStage, out.requestedExhibits, seed, session.released) : [];
+  session.released.push(...released);
+
+  const autoAdvance = startStage === "analyse" && canAdvance("analyse", session.checkpoints);
+  const aiAdvance = startStage !== "analyse" && out?.stageGoalMet === true && canAdvance(startStage, session.checkpoints);
+  if (autoAdvance || aiAdvance) session.stage = nextStage(startStage);
+
+  let reply = out?.reply ?? FALLBACK_REPLY;
+  if (session.stage !== "done" && leaks(reply, seed, session)) reply = FALLBACK_REPLY;
+
+  // 4. The next maths question is always asked by the server, word for word from the seed.
+  if (session.stage === "analyse") {
+    const next = firstOpenCheckpoint(session);
+    if (next && next.id !== open?.id) {
+      reply += `\n\nMaths check: ${seed.checkpoints.find((c) => c.id === next.id)!.question}`;
+    } else if (next && checkpoint?.result === "wrong") {
+      reply += "\n\nTry that calculation again.";
+    }
+  }
+  if (session.stage === "synthesise" && startStage === "analyse") {
+    reply += "\n\nYou have the numbers. The CEO walks in: what is your recommendation?";
+  }
+
+  session.history.push({ role: "model", text: reply });
+  saveSession(session);
+
+  const result: TurnResult = {
+    reply,
+    stage: session.stage,
+    newExhibits: released.map((id) => toPublicExhibit(seed.exhibits.find((e) => e.id === id)!)),
+    ...(checkpoint ? { checkpoint } : {}),
+  };
+  if (session.stage === "done") {
+    result.reveal = {
+      rootCause: seed.rootCause,
+      modelAnswer: seed.modelAnswer,
+      workedMaths: seed.checkpoints.map((c) => c.workedAnswer),
+    };
+  }
+  return result;
+}
