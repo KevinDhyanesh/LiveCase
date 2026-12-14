@@ -9,6 +9,7 @@ import {
   type Ctx,
 } from "./handlers";
 import { createMemoryRepository } from "@/server/session/store";
+import { SessionConflictError } from "@/server/session/types";
 import { createFakeProvider } from "@/server/ai/fake";
 import type { AiProvider } from "@/server/ai/types";
 import { getCase } from "@/server/cases";
@@ -127,6 +128,23 @@ describe("postMessage", () => {
     await postMessage(sessionId, { text: "Is this standalone?" }, ctx(createFakeProvider([ai("Yes.")])));
     const saved = (await repo.get(sessionId))!;
     expect(saved.history.map((m) => m.text)).toEqual([seed.prompt, "Is this standalone?", "Yes."]);
+  });
+
+  it("409s, saving nothing, when another tab saved the same case first", async () => {
+    const { sessionId } = await start();
+    const stale = (await repo.get(sessionId))!;
+    await postMessage(sessionId, { text: "First tab" }, ctx(createFakeProvider([ai("Reply one.")])));
+    stale.history.push({ role: "user", text: "Second tab" }, { role: "model", text: "Reply two." });
+    await expect(repo.save(stale)).rejects.toBeInstanceOf(SessionConflictError);
+    expect((await repo.get(sessionId))!.history.map((m) => m.text)).toEqual([seed.prompt, "First tab", "Reply one."]);
+  });
+
+  it("returns 409 to the client when the save conflicts", async () => {
+    const { sessionId } = await start();
+    const conflicting = { ...repo, save: async () => { throw new SessionConflictError(); } };
+    const res = await postMessage(sessionId, { text: "hi" }, { repo: conflicting, ai: createFakeProvider([ai("ok")]), userId: "user-1" });
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toMatch(/another tab|reload/i);
   });
 
   it("plays a full case without leaking the answer key before the end", async () => {

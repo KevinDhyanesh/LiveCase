@@ -5,7 +5,7 @@ import { toPublicCase, toPublicExhibit } from "@/server/cases/public";
 import type { CaseSeed } from "@/server/cases/schema";
 import type { AiProvider } from "@/server/ai/types";
 import { AiUnavailableError } from "@/server/ai/errors";
-import type { Session, SessionRepository } from "@/server/session/types";
+import { SessionConflictError, type Session, type SessionRepository } from "@/server/session/types";
 import { runTurn } from "@/server/interviewer/turn";
 import { buildScorecard } from "@/server/scorecard/build";
 
@@ -122,6 +122,8 @@ export async function postMessage(sessionId: string, body: unknown, ctx: Ctx): P
     return Response.json(result);
   } catch (err) {
     if (err instanceof AiUnavailableError) return aiUnavailable(err, "Your message wasn't counted.");
+    if (err instanceof SessionConflictError)
+      return error(409, "This case was updated in another tab. Reload the page to see the latest, then send your message again.");
     console.error("[livecase] turn failed", { sessionId, err });
     return error(500, "Something went wrong. Please try that message again.");
   } finally {

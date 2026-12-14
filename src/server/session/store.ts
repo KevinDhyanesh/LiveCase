@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { CaseSeed } from "@/server/cases/schema";
-import type { Session, SessionRepository, SessionSummary } from "./types";
+import { SessionConflictError, type Session, type SessionRepository, type SessionSummary } from "./types";
 
 export type { Session, SessionRepository, SessionSummary } from "./types";
 
@@ -47,6 +47,9 @@ export function createMemoryRepository(): SessionRepository & { size(): number }
       return s ? clone(s) : undefined;
     },
     async save(session) {
+      // Same rule as the database: refuse if someone else saved since this copy was loaded.
+      const current = rows.get(session.id);
+      if (!current || current.history.length !== session.savedMessages) throw new SessionConflictError();
       session.savedMessages = session.history.length;
       rows.set(session.id, clone(session));
     },

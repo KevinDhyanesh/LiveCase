@@ -25,6 +25,14 @@ export type SessionSummary = {
   overall: number | null;
 };
 
+/** The session was saved by another request (e.g. a second tab) since it was loaded. Nothing was written. */
+export class SessionConflictError extends Error {
+  constructor() {
+    super("Session changed since it was loaded");
+    this.name = "SessionConflictError";
+  }
+}
+
 // Where sessions live. Memory for tests, Supabase for the app.
 export interface SessionRepository {
   create(userId: string, caseId: string, opening: AiMessage, checkpointIds: string[]): Promise<Session>;

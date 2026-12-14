@@ -1,9 +1,10 @@
-"use server";
+﻿"use server";
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/safe-next";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -13,8 +14,6 @@ const Form = z.object({
   next: z.string().optional(),
 });
 
-// Only allow redirects back into this app (never to another site).
-const safeNext = (next?: string) => (next && next.startsWith("/") && !next.startsWith("//") ? next : "/history");
 
 function read(formData: FormData) {
   return Form.safeParse({

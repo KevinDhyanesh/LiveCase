@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getCase } from "@/server/cases";
 import type { CheckpointState, Stage } from "@/server/engine/stages";
 import type { Scorecard, ScorecardSkill } from "@/server/scorecard/build";
-import type { SessionRepository, SessionSummary } from "./types";
+import { SessionConflictError, type SessionRepository, type SessionSummary } from "./types";
 
 // Server-only Supabase client with the secret key. It bypasses Row Level Security,
 // so it must never be imported by browser code; ownership is checked in the handlers.
@@ -48,16 +48,17 @@ export function createSupabaseRepository(): SessionRepository {
   return {
     async create(userId, caseId, opening, checkpointIds) {
       const checkpoints = checkpointIds.map((id) => ({ id, attempts: 0, passed: false }));
+      // One transaction: the session row and its opening message are created together or not at all.
       const { data, error } = await db()
-        .from("case_sessions")
-        .insert({ user_id: userId, case_id: caseId, stage: "clarify", released: [], checkpoints })
-        .select("id, started_at")
-        .single();
+        .rpc("livecase_create_session", {
+          p_user_id: userId,
+          p_case_id: caseId,
+          p_checkpoints: checkpoints,
+          p_opening_role: opening.role,
+          p_opening_text: opening.text,
+        })
+        .single<{ id: string; started_at: string }>();
       if (error || !data) fail("create session", error);
-      const { error: msgError } = await db()
-        .from("case_messages")
-        .insert({ session_id: data.id, user_id: userId, seq: 0, role: opening.role, text: opening.text });
-      if (msgError) fail("save opening message", msgError);
       return {
         id: data.id,
         userId,
@@ -105,33 +106,19 @@ export function createSupabaseRepository(): SessionRepository {
     },
 
     async save(session) {
-      // Messages first (unique on session_id + seq, so a retry can't duplicate them), then the state.
-      const unsaved = session.history.slice(session.savedMessages).map((m, i) => ({
-        session_id: session.id,
-        user_id: session.userId,
-        seq: session.savedMessages + i,
-        role: m.role,
-        text: m.text,
-      }));
-      if (unsaved.length) {
-        const { error } = await db()
-          .from("case_messages")
-          .upsert(unsaved, { onConflict: "session_id,seq", ignoreDuplicates: true });
-        if (error) fail("save messages", error);
-      }
-      const now = new Date().toISOString();
-      const { error } = await db()
-        .from("case_sessions")
-        .update({
-          stage: session.stage,
-          released: session.released,
-          checkpoints: session.checkpoints,
-          updated_at: now,
-          ...(session.stage === "done" ? { ended_at: now } : {}),
-        })
-        .eq("id", session.id)
-        .eq("user_id", session.userId);
-      if (error) fail("save session", error);
+      // One transaction (see the livecase_save_turn migration): new messages + stage + maths + exhibits
+      // are saved together, and refused if another request saved this session since it was loaded.
+      const { error } = await db().rpc("livecase_save_turn", {
+        p_session_id: session.id,
+        p_user_id: session.userId,
+        p_expected_saved: session.savedMessages,
+        p_messages: session.history.slice(session.savedMessages).map((m) => ({ role: m.role, text: m.text })),
+        p_stage: session.stage,
+        p_released: session.released,
+        p_checkpoints: session.checkpoints,
+      });
+      if (error?.code === "40001") throw new SessionConflictError();
+      if (error) fail("save turn", error);
       session.savedMessages = session.history.length;
     },
 
