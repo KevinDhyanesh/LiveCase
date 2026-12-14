@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { StageBar } from "./stage-bar";
 import { Timer } from "./timer";
 import { ExhibitPanel } from "./exhibit-panel";
+import { ScorecardCard } from "./scorecard-card";
 import type { ChatMessage, PublicCase, PublicExhibit, Stage, TurnResult } from "./types";
 
 export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
@@ -140,6 +141,7 @@ export function CaseRoom({ caseInfo }: { caseInfo: PublicCase }) {
                 <Button className="mt-4" variant="outline" onClick={() => void start()}>Try the case again</Button>
               </div>
             )}
+            {reveal && sessionId && <ScorecardCard key={sessionId} sessionId={sessionId} />}
             <div ref={bottom} />
           </div>
 
