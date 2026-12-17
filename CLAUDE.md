@@ -69,6 +69,7 @@ affiliated with any consulting firm."
 - AI provider (swappable, Gemini adapter + fake): src/server/ai
 - Interviewer turn: src/server/interviewer; scorecard: src/server/scorecard
 - Sessions: src/server/session (SessionRepository; memory for tests, Supabase for the app). Writes only server-side via SUPABASE_SECRET_KEY and the livecase_* Postgres functions (supabase/migrations); browsers read own rows via RLS
+- Case factory (admin only, app_metadata.role = "admin"): src/server/factory (checks, AI draft, handlers, Supabase storage), /admin/factory, /api/admin/drafts. Published cases come from case_seeds via src/server/cases/supabase-catalog.ts
 - Auth: src/lib/supabase (cookies, proxy.ts), /login, /auth/callback, /history; redirects go through src/lib/safe-next.ts
 - API: src/app/api/sessions; case room UI: src/components/case-room
 - Tests: `npm test` (Vitest)
