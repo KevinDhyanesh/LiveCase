@@ -10,6 +10,7 @@ import {
 } from "./handlers";
 import { createMemoryRepository } from "@/server/session/store";
 import { SessionConflictError } from "@/server/session/types";
+import { createCodeCatalog } from "@/server/cases/catalog";
 import { createFakeProvider } from "@/server/ai/fake";
 import type { AiProvider } from "@/server/ai/types";
 import { getCase } from "@/server/cases";
@@ -23,6 +24,7 @@ const failing: AiProvider = { generateJson: async () => { throw new Error("503 h
 let repo: ReturnType<typeof createMemoryRepository>;
 const ctx = (provider: AiProvider | null = createFakeProvider([]), userId: string | null = "user-1"): Ctx => ({
   repo,
+  cases: createCodeCatalog(),
   ai: provider,
   userId,
 });
@@ -142,7 +144,7 @@ describe("postMessage", () => {
   it("returns 409 to the client when the save conflicts", async () => {
     const { sessionId } = await start();
     const conflicting = { ...repo, save: async () => { throw new SessionConflictError(); } };
-    const res = await postMessage(sessionId, { text: "hi" }, { repo: conflicting, ai: createFakeProvider([ai("ok")]), userId: "user-1" });
+    const res = await postMessage(sessionId, { text: "hi" }, { repo: conflicting, cases: createCodeCatalog(), ai: createFakeProvider([ai("ok")]), userId: "user-1" });
     expect(res.status).toBe(409);
     expect((await res.json()).error).toMatch(/another tab|reload/i);
   });

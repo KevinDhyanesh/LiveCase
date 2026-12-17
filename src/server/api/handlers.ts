@@ -1,6 +1,6 @@
 ﻿import "server-only";
 import { z } from "zod";
-import { getCase } from "@/server/cases";
+import type { CaseCatalog } from "@/server/cases/catalog";
 import { toPublicCase, toPublicExhibit } from "@/server/cases/public";
 import type { CaseSeed } from "@/server/cases/schema";
 import type { AiProvider } from "@/server/ai/types";
@@ -12,7 +12,7 @@ import { buildScorecard } from "@/server/scorecard/build";
 export const MAX_MESSAGE_CHARS = 2000;
 
 /** Everything a handler needs: where sessions live, the AI, and who is signed in (null = signed out). */
-export type Ctx = { repo: SessionRepository; ai: AiProvider | null; userId: string | null };
+export type Ctx = { repo: SessionRepository; cases: CaseCatalog; ai: AiProvider | null; userId: string | null };
 
 const StartBody = z.object({ caseId: z.string().min(1) });
 const MessageBody = z.object({ text: z.string() });
@@ -45,7 +45,7 @@ async function loadOwned(
   if (!ctx.userId) return error(401, SIGNED_OUT);
   const session = await ctx.repo.get(sessionId).catch(() => undefined);
   if (!session || session.userId !== ctx.userId) return error(404, NOT_FOUND);
-  const seed = getCase(session.caseId);
+  const seed = await ctx.cases.get(session.caseId);
   if (!seed) return error(404, NOT_FOUND);
   return { session, seed };
 }
@@ -63,7 +63,7 @@ export async function startSession(body: unknown, ctx: Ctx): Promise<Response> {
   if (!ctx.userId) return error(401, SIGNED_OUT);
   const parsed = StartBody.safeParse(body);
   if (!parsed.success) return error(400, "Send { caseId }.");
-  const seed = getCase(parsed.data.caseId);
+  const seed = await ctx.cases.get(parsed.data.caseId);
   if (!seed) return error(404, "That case does not exist.");
   try {
     const session = await ctx.repo.create(
@@ -160,7 +160,7 @@ export async function listHistory(ctx: Ctx): Promise<Response> {
   try {
     const rows = await ctx.repo.listForUser(ctx.userId);
     return Response.json({
-      sessions: rows.map((r) => ({ ...r, caseTitle: getCase(r.caseId)?.title ?? r.caseId })),
+      sessions: await Promise.all(rows.map(async (r) => ({ ...r, caseTitle: (await ctx.cases.get(r.caseId))?.title ?? r.caseId }))),
     });
   } catch (err) {
     console.error("[livecase] history failed", { err });

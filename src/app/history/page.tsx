@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { listHistory } from "@/server/api/handlers";
-import { createSupabaseRepository } from "@/server/session/supabase";
+import { requestCtx } from "@/server/api/context";
 import { signOut } from "@/app/login/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ export default async function HistoryPage() {
   const user = await getUser();
   if (!user) redirect("/login?next=/history");
 
-  const res = await listHistory({ repo: createSupabaseRepository(), ai: null, userId: user.id });
+  const res = await listHistory(await requestCtx(user.id));
   const data = (await res.json()) as { sessions?: Row[]; error?: string };
 
   return (

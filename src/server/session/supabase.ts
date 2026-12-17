@@ -1,21 +1,9 @@
 ﻿import "server-only";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { getCase } from "@/server/cases";
+import { adminDb as db } from "@/server/supabase-admin";
+import type { CaseCatalog } from "@/server/cases/catalog";
 import type { CheckpointState, Stage } from "@/server/engine/stages";
 import type { Scorecard, ScorecardSkill } from "@/server/scorecard/build";
 import { SessionConflictError, type SessionRepository, type SessionSummary } from "./types";
-
-// Server-only Supabase client with the secret key. It bypasses Row Level Security,
-// so it must never be imported by browser code; ownership is checked in the handlers.
-let admin: SupabaseClient | null = null;
-function db(): SupabaseClient {
-  if (admin) return admin;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local");
-  admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  return admin;
-}
 
 type SessionRow = {
   id: string;
@@ -32,8 +20,8 @@ function fail(what: string, error: { message: string } | null): never {
 }
 
 // The saved part of a scorecard is the skills and overall; the rest comes from the case seed.
-function rebuildScorecard(caseId: string, row: { overall: number | string; skills: ScorecardSkill[] }): Scorecard | undefined {
-  const seed = getCase(caseId);
+async function rebuildScorecard(cases: CaseCatalog, caseId: string, row: { overall: number | string; skills: ScorecardSkill[] }): Promise<Scorecard | undefined> {
+  const seed = await cases.get(caseId);
   if (!seed) return undefined;
   return {
     skills: row.skills,
@@ -44,7 +32,7 @@ function rebuildScorecard(caseId: string, row: { overall: number | string; skill
   };
 }
 
-export function createSupabaseRepository(): SessionRepository {
+export function createSupabaseRepository(cases: CaseCatalog): SessionRepository {
   return {
     async create(userId, caseId, opening, checkpointIds) {
       const checkpoints = checkpointIds.map((id) => ({ id, attempts: 0, passed: false }));
@@ -101,7 +89,7 @@ export function createSupabaseRepository(): SessionRepository {
         history,
         startedAt: Date.parse(row.started_at),
         savedMessages: history.length,
-        ...(score ? { scorecard: rebuildScorecard(row.case_id, score as { overall: number; skills: ScorecardSkill[] }) } : {}),
+        ...(score ? { scorecard: await rebuildScorecard(cases, row.case_id, score as { overall: number; skills: ScorecardSkill[] }) } : {}),
       };
     },
 
