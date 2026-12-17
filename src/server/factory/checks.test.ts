@@ -39,10 +39,38 @@ describe("checkNumbers", () => {
     expect(checkNumbers(s, SOURCE)).toEqual([]);
   });
 
-  it("matches numbers written with or without commas and signs", () => {
+  it("matches numbers written with or without commas", () => {
     const s = structuredClone(seed);
     s.exhibits[0].rows[0][1] = "7336";
     expect(checkNumbers(s, SOURCE)).toEqual([]);
+  });
+
+  it("does not count page markers or slide/page references in the source as data", () => {
+    const s = structuredClone(seed);
+    s.exhibits[0].rows[0][1] = 26; // only appears in the source as "[page 26]"
+    s.exhibits[0].rows[1][1] = 17; // only appears as "slide 17"
+    const problems = checkNumbers(s, SOURCE + "\nSee slide 17.");
+    expect(problems.map((p) => p.value)).toEqual(["26", "17"]);
+  });
+
+  it("catches a flipped sign", () => {
+    const s = structuredClone(seed);
+    s.exhibits[2].rows[2][1] = "-1.6%"; // source has +1.6%
+    s.exhibits[2].rows[1][1] = "0.5%"; // source has only -0.5%
+    expect(checkNumbers(s, SOURCE).map((p) => p.value)).toEqual(["0.5", "-1.6"]);
+  });
+
+  it("treats a bracketed source number as negative or plain, but a minus as negative only", () => {
+    const s = structuredClone(seed);
+    s.exhibits[0].rows[1][2] = "-6%"; // source has "(6%)"
+    expect(checkNumbers(s, SOURCE)).toEqual([]);
+  });
+
+  it("checks numbers glued to Rs./letters, but not period labels like Q2, FY27 or H1FY26", () => {
+    const s = structuredClone(seed);
+    s.exhibits[0].rows[0][0] = "Net sales Rs.999 (H1FY26)";
+    s.exhibits[0].rows[1][0] = "x500";
+    expect(checkNumbers(s, SOURCE).map((p) => p.value)).toEqual(["999", "500"]);
   });
 });
 

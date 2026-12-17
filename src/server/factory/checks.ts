@@ -1,20 +1,45 @@
 import "server-only";
 import { CaseSeedSchema, type CaseSeed } from "@/server/cases/schema";
 
-// A number standing on its own (not glued to letters like "FY27" or "Q2").
-const NUMBER = /(?<![\w.])(-?)(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d+)?/g;
-// References like "slide 17" or "page 18" point at the document, they aren't data.
+// Any number, including ones glued to text like "Rs.999", with an optional "(" or "-" in front.
+// It never starts inside another number (after a digit, or after "1." in a decimal).
+const NUMBER = /(?<!\d)(?<!\d\.)(\()?(-)?(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d+)?/g;
+// Period labels like Q2, H1, FY27, CY25 or H1FY26 are names, not data.
+const LABEL_BEFORE = /(?:^|[^a-z])(q|h|fy|cy)$/i;
+// References like "slide 17", "page 18" or the "[page 26]" markers point at the document, they aren't data.
 const REFERENCE_BEFORE = /\b(slide|page|p\.)\s*$/i;
 
-const canonical = (whole: string, frac = "") => String(Math.abs(Number(whole.replace(/,/g, "") + frac)));
+type Token = { value: string; negative: boolean; bracketed: boolean };
 
-function numbersIn(text: string, skipReferences: boolean): string[] {
-  const out: string[] = [];
+function tokens(text: string): Token[] {
+  const out: Token[] = [];
   for (const m of text.matchAll(NUMBER)) {
-    if (skipReferences && REFERENCE_BEFORE.test(text.slice(Math.max(0, m.index - 8), m.index))) continue;
-    out.push(canonical(m[2], m[3]));
+    const before = text.slice(Math.max(0, m.index - 12), m.index);
+    if (LABEL_BEFORE.test(before) || REFERENCE_BEFORE.test(before)) continue;
+    const [, bracket, minus, whole, frac = ""] = m;
+    out.push({
+      value: String(Number(whole.replace(/,/g, "") + frac)),
+      negative: Boolean(minus),
+      bracketed: Boolean(bracket),
+    });
   }
   return out;
+}
+
+/**
+ * The numbers a source supports, with their sign. "-0.5" supports only -0.5; "(6%)" is ambiguous in reports
+ * (a negative, or just a growth figure in brackets) so it supports both 6 and -6; a plain number only itself.
+ */
+function sourceValues(source: string): Set<string> {
+  const set = new Set<string>();
+  for (const t of tokens(source)) {
+    if (t.negative) set.add(`-${t.value}`);
+    else {
+      set.add(t.value);
+      if (t.bracketed) set.add(`-${t.value}`);
+    }
+  }
+  return set;
 }
 
 /** Page numbers marked in the pasted source as "[page N]". */
@@ -26,13 +51,18 @@ export type Unmatched = { exhibitId: string; value: string };
 
 /** Every number shown in an exhibit (cells and notes) must appear somewhere in the pasted source. */
 export function checkNumbers(seed: CaseSeed, source: string): Unmatched[] {
-  const available = new Set(numbersIn(source, false));
+  const available = sourceValues(source);
   const problems: Unmatched[] = [];
   for (const ex of seed.exhibits) {
     const texts = [...ex.rows.flat().map(String), ex.note ?? ""];
     for (const text of texts) {
-      for (const value of numbersIn(text, true)) {
-        if (!available.has(value)) problems.push({ exhibitId: ex.id, value });
+      for (const t of tokens(text)) {
+        const ok = t.negative
+          ? available.has(`-${t.value}`)
+          : t.bracketed
+            ? available.has(t.value) || available.has(`-${t.value}`)
+            : available.has(t.value);
+        if (!ok) problems.push({ exhibitId: ex.id, value: t.negative ? `-${t.value}` : t.value });
       }
     }
   }
