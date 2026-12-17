@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getUser } from "@/lib/supabase/server";
+import { listDrafts } from "@/server/factory/handlers";
+import { createSupabaseFactory } from "@/server/factory/supabase";
+import type { DraftSummary } from "@/server/factory/types";
+import { NewDraftForm } from "./new-draft-form";
+
+const fmt = (ms: number) => new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export default async function FactoryPage() {
+  const user = await getUser();
+  // Not signed in, or not an admin: this page doesn't exist for them.
+  if (!user?.isAdmin) notFound();
+
+  const res = await listDrafts({ factory: createSupabaseFactory(), ai: null, user: { id: user.id, isAdmin: true } });
+  const { drafts = [] } = (await res.json()) as { drafts?: DraftSummary[] };
+
+  return (
+    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+      <header className="flex items-center gap-4">
+        <Link href="/" className="font-mono text-sm font-semibold">LiveCase</Link>
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs">Admin</span>
+        <Link href="/history" className="ml-auto text-sm text-muted-foreground hover:text-foreground">Your cases</Link>
+      </header>
+
+      <h1 className="mt-10 text-3xl font-bold tracking-tight">Case factory</h1>
+      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+        Paste text from a company&apos;s results report. The AI drafts a case, the server checks that every exhibit
+        number is in your text, and you publish it when it&apos;s clean.
+      </p>
+
+      <NewDraftForm />
+
+      <h2 className="mt-12 text-lg font-semibold">Drafts</h2>
+      {drafts.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">No drafts yet.</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
+          {drafts.map((d) => (
+            <li key={d.id}>
+              <Link href={`/admin/factory/${d.id}`} className="flex items-center gap-4 px-4 py-3 text-sm hover:bg-muted/40">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{d.title ?? "(untitled draft)"}</p>
+                  <p className="truncate text-xs text-muted-foreground">{d.sourceDoc} · {fmt(d.updatedAt)}</p>
+                </div>
+                <span className={d.status === "published" ? "text-xs text-accent-brand" : "text-xs text-muted-foreground"}>
+                  {d.status === "published" ? `Published · ${d.caseId}` : "Draft"}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

@@ -26,10 +26,18 @@ export async function createClient() {
   );
 }
 
-/** The signed-in user's id and email, verified from the auth token; null when signed out. */
-export async function getUser(): Promise<{ id: string; email: string | null } | null> {
+/**
+ * The signed-in user, verified from the auth token; null when signed out.
+ * isAdmin comes from app_metadata (set only by SQL on the server), never user_metadata, which users can edit.
+ */
+export async function getUser(): Promise<{ id: string; email: string | null; isAdmin: boolean } | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
-  return { id: data.claims.sub, email: (data.claims.email as string | undefined) ?? null };
+  const appMeta = (data.claims.app_metadata ?? {}) as { role?: unknown };
+  return {
+    id: data.claims.sub,
+    email: (data.claims.email as string | undefined) ?? null,
+    isAdmin: appMeta.role === "admin",
+  };
 }
