@@ -34,7 +34,8 @@ export const CheckpointSchema = z.object({
 });
 
 export const CaseSeedSchema = z.object({
-  id: z.string().min(1),
+  // Used in the URL: lowercase letters, digits and single hyphens.
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lowercase letters, digits and hyphens (e.g. tata-motors-q2-fy27)"),
   title: z.string().min(1),
   company: z.string().min(1),
   caseType: z.string().min(1),
