@@ -66,7 +66,7 @@ const MIN_WORDS: Partial<Record<Stage, number>> = { structure: 8, synthesise: 12
 const LEAK_NGRAM = 6;
 
 const words = (s: string) =>
-  s.toLowerCase().replace(/[^\p{L}\p{N}%â‚¹.\s]/gu, " ").split(/\s+/).filter(Boolean);
+  s.toLowerCase().replace(/[^\p{L}\p{N}%₹.\s]/gu, " ").split(/\s+/).filter(Boolean);
 
 function ngrams(s: string, n: number): Set<string> {
   const w = words(s);

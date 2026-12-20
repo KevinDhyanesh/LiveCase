@@ -170,7 +170,7 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
                 </div>
               </div>
             ))}
-            {sending && <p className="text-sm text-muted-foreground">Interviewer is thinkingâ€¦</p>}
+            {sending && <p className="text-sm text-muted-foreground">Interviewer is thinking…</p>}
             {reveal && (
               <div className="rounded-xl border border-accent-brand/40 p-4 text-sm">
                 <h3 className="font-semibold text-accent-brand">The answer</h3>

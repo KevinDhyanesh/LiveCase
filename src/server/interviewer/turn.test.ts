@@ -122,7 +122,7 @@ describe("runTurn", () => {
   it("moves to synthesise once all checkpoints are resolved", async () => {
     const s = at("analyse");
     await runTurn(s, "17.1%", createFakeProvider([ai("Right.")]), seed);
-    const r = await runTurn(s, "about â‚¹286 crore", createFakeProvider([ai("Right. Now give me your recommendation.")]), seed);
+    const r = await runTurn(s, "about ₹286 crore", createFakeProvider([ai("Right. Now give me your recommendation.")]), seed);
     expect(r.checkpoint).toEqual({ id: "gross-profit-lost", result: "correct" });
     expect(r.stage).toBe("synthesise");
   });
