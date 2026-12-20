@@ -16,10 +16,11 @@ export default async function CasesPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader active="/cases" />
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:px-8 sm:py-16">
-        <h1 className="enter text-5xl leading-none sm:text-7xl">
-          Pick a <em className="text-ember">case</em>
+        <p className="enter label text-muted-foreground">The case list / {String(cases.length).padStart(2, "0")}</p>
+        <h1 className="enter mt-5 text-[clamp(3rem,9vw,7rem)] uppercase leading-[0.95]" style={{ "--d": 1 } as React.CSSProperties}>
+          Pick a <span className="mark italic" style={{ "--d": 1 } as React.CSSProperties}>case.</span>
         </h1>
-        <p className="enter mt-4 max-w-xl text-muted-foreground" style={{ "--d": 1 } as React.CSSProperties}>
+        <p className="enter mt-6 max-w-xl text-lg leading-snug" style={{ "--d": 2 } as React.CSSProperties}>
           Every case is built from a real company&apos;s latest published results, and every number shows the page it came from.
         </p>
         <CasePicker cases={cases} newIds={fresh.map((c) => c.id)} />

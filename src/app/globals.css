@@ -5,10 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Theme: EFFLORESCE
-  Display: Effloresce where the visitor has it installed (it needs a paid web licence to be served),
-  otherwise Instrument Serif, a free look-alike: tall, narrow, high-contrast. Body: Geist. Numbers: Geist Mono.
-  Palette: warm ember-dark ground, cream ink, an orange accent family (ember, amber, rust). No violet.
+  Theme: EFFLORESCE (paper edition)
+  An editorial "case file": warm paper, ink rules, square corners, mono labels,
+  and one orange flare gradient used as a highlighter, a band and the score bars.
+  Display: Effloresce where the visitor has it installed (it needs a paid web licence
+  to be served), otherwise Instrument Serif, a free look-alike. Body: Geist. Numbers: Geist Mono.
 */
 @font-face {
   font-family: "Effloresce";
@@ -33,6 +34,8 @@
   --color-ember: var(--ember);
   --color-amber: var(--amber);
   --color-rust: var(--rust);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-success: var(--success);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -74,48 +77,50 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The app is dark-only; :root mirrors .dark so nothing flashes before the class applies. */
+/* One palette for the whole app. :root mirrors .dark so nothing flashes before the class applies. */
 :root,
 .dark {
-  --radius: 0.75rem;
+  --radius: 0rem; /* square corners everywhere, like a printed case file */
 
-  /* Effloresce palette */
-  --ember: oklch(0.72 0.19 47); /* primary orange, #ff7a1f-ish */
-  --amber: oklch(0.82 0.15 70); /* light accent for highlights */
-  --rust: oklch(0.55 0.16 38); /* deep orange for pressed states and bars */
+  --paper: oklch(0.955 0.018 80); /* warm paper, #f3ede2-ish */
+  --ink: oklch(0.21 0.02 50); /* warm near-black */
+  --ember: oklch(0.67 0.2 44); /* orange, #f0661a-ish */
+  --amber: oklch(0.85 0.15 78); /* yellow-orange highlighter */
+  --rust: oklch(0.5 0.16 36); /* deep orange, 4.5:1 on paper */
+  --flare: linear-gradient(100deg, var(--amber) 0%, var(--ember) 55%, oklch(0.6 0.2 32) 100%);
   --accent-brand: var(--ember);
-  --success: oklch(0.78 0.14 150);
+  --success: oklch(0.5 0.13 150);
 
-  --background: oklch(0.155 0.012 50); /* warm near-black */
-  --surface: oklch(0.19 0.014 50);
-  --foreground: oklch(0.95 0.02 75); /* cream ink */
-  --card: oklch(0.2 0.015 50);
-  --card-foreground: var(--foreground);
-  --popover: oklch(0.22 0.016 50);
-  --popover-foreground: var(--foreground);
-  --primary: var(--ember);
-  --primary-foreground: oklch(0.17 0.02 45);
-  --secondary: oklch(0.26 0.018 50);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.26 0.016 50);
-  --muted-foreground: oklch(0.74 0.025 70); /* 4.5:1+ on the ground */
-  --accent: oklch(0.27 0.03 50);
-  --accent-foreground: var(--foreground);
-  --destructive: oklch(0.7 0.19 25);
-  --border: oklch(0.95 0.02 75 / 11%);
-  --input: oklch(0.95 0.02 75 / 16%);
+  --background: var(--paper);
+  --surface: oklch(0.925 0.022 78); /* a sheet under a sheet */
+  --foreground: var(--ink);
+  --card: oklch(0.975 0.012 80);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.915 0.022 78);
+  --muted-foreground: oklch(0.45 0.03 55); /* 6:1 on paper */
+  --accent: oklch(0.9 0.04 70);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.52 0.2 27);
+  --border: oklch(0.21 0.02 50 / 22%);
+  --input: oklch(0.21 0.02 50 / 35%);
   --ring: var(--ember);
   --chart-1: var(--ember);
-  --chart-2: var(--amber);
-  --chart-3: var(--rust);
-  --chart-4: oklch(0.65 0.05 70);
-  --chart-5: oklch(0.45 0.03 60);
+  --chart-2: var(--rust);
+  --chart-3: var(--amber);
+  --chart-4: oklch(0.55 0.05 60);
+  --chart-5: oklch(0.35 0.03 50);
   --sidebar: var(--surface);
-  --sidebar-foreground: var(--foreground);
+  --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--ember);
-  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-primary-foreground: var(--ink);
   --sidebar-accent: var(--secondary);
-  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ember);
 }
@@ -126,12 +131,14 @@
   }
   html {
     @apply font-sans;
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
     @apply bg-background text-foreground;
-    /* a faint ember glow from the top, flat everywhere else */
-    background-image: radial-gradient(120% 60% at 50% -10%, oklch(0.72 0.19 47 / 0.09), transparent 60%);
+    /* paper with a warm flare in the top corner */
+    background-image:
+      radial-gradient(55% 45% at 100% 0%, oklch(0.85 0.15 78 / 0.28), transparent 70%),
+      radial-gradient(40% 35% at 0% 100%, oklch(0.67 0.2 44 / 0.08), transparent 70%);
     background-attachment: fixed;
   }
   h1,
@@ -139,18 +146,19 @@
   .font-display {
     font-family: var(--font-display);
     font-weight: 400;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   ::selection {
-    background: oklch(0.72 0.19 47 / 0.35);
+    background: var(--amber);
+    color: var(--ink);
   }
   :focus-visible {
-    outline: 2px solid var(--ember);
-    outline-offset: 2px;
+    outline: 3px solid var(--ember);
+    outline-offset: 3px;
   }
 }
 
-/* ---------- Motion ---------- */
+/* ---------- Motion: a case file being marked up ---------- */
 @keyframes lc-rise {
   from {
     opacity: 0;
@@ -164,7 +172,7 @@
 @keyframes lc-pop {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.98);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -174,11 +182,9 @@
 @keyframes lc-reveal {
   from {
     clip-path: inset(0 0 100% 0);
-    opacity: 0.2;
   }
   to {
     clip-path: inset(0 0 0 0);
-    opacity: 1;
   }
 }
 @keyframes lc-grow {
@@ -189,10 +195,40 @@
     transform: scaleX(1);
   }
 }
+@keyframes lc-mark {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes lc-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+@keyframes lc-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
 @keyframes lc-pulse {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0.3;
   }
   50% {
     opacity: 1;
@@ -205,12 +241,31 @@
     animation: lc-rise 0.7s var(--ease-out-soft) both;
     animation-delay: calc(var(--d, 0) * 90ms);
   }
-  /* New chat messages and unlocked items */
   .pop-in {
     animation: lc-pop 0.35s var(--ease-out-soft) both;
   }
   .reveal {
     animation: lc-reveal 0.6s var(--ease-out-soft) both;
+  }
+  /* Highlighter: the orange flare swipes across like a marker pen */
+  .mark {
+    background-image: var(--flare);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    color: var(--ink);
+    padding: 0 0.06em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    animation: lc-mark 0.9s var(--ease-out-soft) both;
+    animation-delay: calc(var(--d, 0) * 90ms + 250ms);
+  }
+  /* Ink rules draw in from the left */
+  .rule {
+    height: 1px;
+    background: var(--ink);
+    transform-origin: left;
+    animation: lc-grow 1s var(--ease-out-soft) both;
+    animation-delay: calc(var(--d, 0) * 90ms);
   }
   /* Score bars fill from the left */
   .grow-x {
@@ -218,20 +273,49 @@
     animation: lc-grow 0.9s var(--ease-out-soft) both;
     animation-delay: calc(var(--d, 0) * 80ms);
   }
+  /* A rubber stamp: "UNLOCKED", "SCORED", "NEW" */
+  .stamp {
+    display: inline-block;
+    border: 2px solid currentColor;
+    padding: 0.15em 0.5em;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+    animation: lc-stamp 0.5s var(--ease-out-soft) both;
+    animation-delay: calc(var(--d, 0) * 90ms + 400ms);
+  }
+  /* The flare as a fill: bands, bars, the primary button */
+  .flare {
+    background-image: var(--flare);
+  }
+  .flare-flow {
+    background-image: linear-gradient(100deg, var(--amber), var(--ember), oklch(0.6 0.2 32), var(--ember), var(--amber));
+    background-size: 300% 100%;
+    animation: lc-flow 14s linear infinite alternate;
+  }
   .typing-dot {
     animation: lc-pulse 1.2s ease-in-out infinite;
   }
-  /* Linked cards lift 2px; their border warms */
+  /* Mono label, like a file tab */
+  .label {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  /* Linked cards lift 2px and cast a hard ink shadow */
   .lift {
     transition:
-      transform 0.25s var(--ease-out-soft),
-      border-color 0.25s,
-      box-shadow 0.25s;
+      transform 0.2s var(--ease-out-soft),
+      box-shadow 0.2s var(--ease-out-soft),
+      background-color 0.2s;
   }
   .lift:hover {
-    transform: translateY(-2px);
-    border-color: oklch(0.72 0.19 47 / 0.55);
-    box-shadow: 0 12px 30px -18px oklch(0.72 0.19 47 / 0.6);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
   }
   /* Text links: underline draws in */
   .link-draw {
@@ -241,23 +325,53 @@
   .link-draw:hover {
     background-size: 100% 1px;
   }
-  /* Primary call to action: steps up on hover, presses on click */
+  /* Primary action: flare fill, ink border. Hover inverts to ink and steps up; click presses. */
   .btn-ember {
-    background: var(--ember);
-    color: var(--primary-foreground);
+    background-image: var(--flare);
+    background-color: var(--ember);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    font-weight: 600;
     transition:
-      transform 0.2s var(--ease-out-soft),
-      background-color 0.2s,
-      box-shadow 0.2s;
+      transform 0.18s var(--ease-out-soft),
+      box-shadow 0.18s var(--ease-out-soft),
+      color 0.18s;
   }
   .btn-ember:hover {
-    transform: translateY(-1px);
-    background: oklch(0.76 0.18 52);
-    box-shadow: 0 10px 24px -12px oklch(0.72 0.19 47 / 0.8);
+    background-image: none;
+    background-color: var(--ink);
+    color: var(--paper);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ember);
   }
   .btn-ember:active {
-    transform: translateY(1px);
-    background: var(--rust);
+    transform: translate(0, 0);
+    box-shadow: 0 0 0 var(--ember);
+  }
+  .btn-ember:disabled {
+    opacity: 0.55;
+    transform: none;
+    box-shadow: none;
+  }
+  /* Secondary action: outlined ink */
+  .btn-ink {
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    color: var(--ink);
+    transition:
+      transform 0.18s var(--ease-out-soft),
+      box-shadow 0.18s var(--ease-out-soft),
+      background-color 0.18s;
+  }
+  .btn-ink:hover {
+    background: var(--card);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn-ink:active {
+    transform: none;
+    box-shadow: none;
   }
   .num {
     font-family: var(--font-geist-mono), ui-monospace, monospace;

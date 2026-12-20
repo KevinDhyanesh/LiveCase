@@ -60,7 +60,7 @@ export function NewDraftForm() {
         </span>
       </label>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" disabled={busy} className="btn-ember min-h-11 rounded-full px-6 font-semibold">
+      <Button type="submit" disabled={busy} className="btn-ember min-h-11 px-6 font-semibold">
         {busy ? "Drafting… (up to a minute)" : "Draft the case"}
       </Button>
     </form>

@@ -8,10 +8,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <div className="flex flex-col justify-center px-6 py-14 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           <Wordmark />
-          <h1 className="enter mt-10 text-5xl leading-none sm:text-6xl">
-            Sign in to <em className="text-ember">practise</em>
+          <h1 className="enter mt-10 text-[clamp(2.8rem,7vw,5.5rem)] uppercase leading-[0.95]">
+            Sign in to <span className="mark italic">practise.</span>
           </h1>
-          <p className="enter mt-3 text-sm text-muted-foreground" style={{ "--d": 1 } as React.CSSProperties}>
+          <p className="enter mt-5 text-muted-foreground" style={{ "--d": 1 } as React.CSSProperties}>
             Your cases and scores are saved to your account.
           </p>
           {error === "confirm" && (
@@ -26,21 +26,23 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
 
       {/* Decorative panel on wide screens: the case room's own vocabulary, set large */}
-      <div aria-hidden className="relative hidden overflow-hidden border-l border-border/60 bg-surface lg:block">
-        <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_70%_30%,oklch(0.72_0.19_47/0.28),transparent_70%)]" />
-        <div className="relative flex h-full flex-col justify-end p-14">
-          <p className="font-display text-7xl leading-[0.95] text-foreground/90">
+      <div aria-hidden className="flare-flow relative hidden overflow-hidden border-l border-ink text-ink lg:block">
+        <div className="relative flex h-full flex-col justify-between p-14">
+          <p className="label">The case room / 01 to 04</p>
+          <div>
+          <p className="font-display text-8xl uppercase leading-[0.95]">
             Clarify.
             <br />
             Structure.
             <br />
-            <em className="text-ember">Analyse.</em>
+            <em>Analyse.</em>
             <br />
             Synthesise.
           </p>
-          <p className="mt-8 max-w-sm text-sm text-muted-foreground">
+          <p className="mt-8 max-w-sm text-sm">
             Every number in every exhibit cites the page of the company filing it came from.
           </p>
+          </div>
         </div>
       </div>
     </main>

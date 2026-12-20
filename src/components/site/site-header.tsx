@@ -9,37 +9,46 @@ const LINKS = [
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("group inline-flex items-baseline gap-1.5", className)} aria-label="LiveCase home">
-      <span aria-hidden className="inline-block size-2 translate-y-[-2px] rounded-full bg-ember transition-transform duration-300 group-hover:scale-125" />
-      <span className="font-display text-2xl leading-none tracking-tight">
-        Live<span className="italic text-ember">Case</span>
+    <Link href="/" className={cn("group inline-flex items-center gap-2", className)} aria-label="LiveCase home">
+      <span
+        aria-hidden
+        className="flare grid size-7 place-items-center border border-ink font-display text-lg leading-none text-ink transition-transform duration-300 group-hover:-rotate-6"
+      >
+        L
+      </span>
+      <span className="font-display text-[1.7rem] leading-none tracking-tight">
+        Live<span className="italic">Case.</span>
       </span>
     </Link>
   );
 }
 
-/** The one header every page uses. `active` underlines the current section. */
+/** The one header every page uses: wordmark, a file-tab note, the nav, and a hard ink rule. */
 export function SiteHeader({ active, right }: { active?: string; right?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-5 sm:px-8">
+    <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-5 sm:h-20 sm:px-8">
         <Wordmark />
-        <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm">
+        <span className="label hidden text-muted-foreground lg:ml-8 lg:inline">The case interview room / 01</span>
+        <nav aria-label="Main" className="ml-auto flex items-center text-sm">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={active === l.href ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 transition-colors sm:px-3 hover:text-foreground",
-                active === l.href ? "text-foreground" : "text-muted-foreground"
+                "inline-flex min-h-11 items-center whitespace-nowrap px-2.5 transition-colors sm:px-3",
+                active === l.href ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <span className={cn(active === l.href && "border-b border-ember pb-0.5")}>{l.label}</span>
+              <span className={active === l.href ? "mark" : "link-draw"}>{l.label}</span>
             </Link>
           ))}
         </nav>
         {right}
+      </div>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="rule" />
       </div>
     </header>
   );
@@ -47,10 +56,14 @@ export function SiteHeader({ active, right }: { active?: string; right?: React.R
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-border/60">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <Wordmark className="opacity-80" />
-        <p>Simplified for practice. Not investment advice. Not affiliated with any consulting firm.</p>
+    <footer className="mx-auto mt-auto w-full max-w-6xl px-5 sm:px-8">
+      <div className="h-px bg-ink" />
+      <div className="flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <Wordmark />
+        <p className="max-w-sm text-xs text-muted-foreground">
+          Simplified for practice. Not investment advice. Not affiliated with any consulting firm.
+        </p>
+        <span className="label text-muted-foreground">Numbers over hunches.</span>
       </div>
     </footer>
   );

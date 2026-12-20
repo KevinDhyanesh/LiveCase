@@ -9,9 +9,11 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/session
   const card = await getShareCard(id, await requestCtx());
   if (card instanceof Response) return card;
 
-  const ember = "#f2782b";
-  const ink = "#f6ecdf";
-  const muted = "#b8a693";
+  // The Effloresce paper theme: paper ground, ink type, one orange flare.
+  const paper = "#f3ede2";
+  const ink = "#241a13";
+  const muted = "#6e5d4f";
+  const flare = "linear-gradient(100deg, #ffc35a 0%, #f0661a 55%, #d6431c 100%)";
 
   return new ImageResponse(
     (
@@ -22,15 +24,17 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/session
           display: "flex",
           flexDirection: "column",
           padding: "64px 72px",
-          background: "radial-gradient(120% 80% at 50% -20%, #3a2112 0%, #18100b 60%)",
+          background: paper,
           color: ink,
+          borderTop: `18px solid #f0661a`,
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 30 }}>
-          <div style={{ width: 14, height: 14, borderRadius: 7, background: ember }} />
+          <div style={{ width: 28, height: 28, background: flare, border: `2px solid ${ink}` }} />
           <span>Live</span>
-          <span style={{ color: ember, fontStyle: "italic", marginLeft: -12 }}>Case</span>
+          <span style={{ fontStyle: "italic", marginLeft: -12 }}>Case.</span>
+          <span style={{ marginLeft: "auto", fontSize: 18, color: muted, letterSpacing: 4 }}>SCORECARD</span>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 48 }}>
@@ -39,7 +43,7 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/session
             <span style={{ fontSize: 52, lineHeight: 1.05, marginTop: 12 }}>{card.caseTitle}</span>
           </div>
           <div style={{ display: "flex", alignItems: "baseline" }}>
-            <span style={{ fontSize: 120, color: ember, fontWeight: 700, lineHeight: 1 }}>{card.overall.toFixed(1)}</span>
+            <span style={{ fontSize: 120, fontWeight: 700, lineHeight: 1, background: flare, padding: "0 12px" }}>{card.overall.toFixed(1)}</span>
             <span style={{ fontSize: 40, color: muted, marginLeft: 8 }}>/ 5</span>
           </div>
         </div>
@@ -48,8 +52,8 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/session
           {card.skills.map((s) => (
             <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 24 }}>
               <span style={{ width: 220, fontSize: 26 }}>{s.label}</span>
-              <div style={{ display: "flex", flex: 1, height: 14, borderRadius: 7, background: "#2f241c" }}>
-                <div style={{ width: `${(s.score / 5) * 100}%`, height: 14, borderRadius: 7, background: ember }} />
+              <div style={{ display: "flex", flex: 1, height: 18, border: `2px solid ${ink}`, background: "#fbf7f0" }}>
+                <div style={{ width: `${(s.score / 5) * 100}%`, height: 14, background: flare }} />
               </div>
               <span style={{ width: 70, fontSize: 26, textAlign: "right" }}>{s.score}/5</span>
             </div>

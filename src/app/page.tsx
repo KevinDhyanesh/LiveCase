@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { getCase, listCases } from "@/server/cases";
 import { SiteFooter, SiteHeader } from "@/components/site/site-header";
 
-const STAGES = [
-  { n: "01", name: "Clarify", body: "Ask what a consultant would ask before solving. The interviewer answers only from the case." },
-  { n: "02", name: "Structure", body: "Lay out your approach. A memorised framework gets pushed back on." },
-  { n: "03", name: "Analyse", body: "Ask the right question and an exhibit unlocks. Do the maths; the server checks it." },
-  { n: "04", name: "Synthesise", body: "Give the CEO an answer, then see the real one, worked maths and your scorecard." },
+const STAGES = ["Clarify", "Structure", "Analyse", "Synthesise"];
+const SKILLS: [string, number][] = [
+  ["Structure", 4],
+  ["Hypothesis", 3],
+  ["Maths", 5],
+  ["Chart reading", 3],
+  ["Synthesis", 4],
 ];
 
-const SKILLS = ["Structure", "Hypothesis", "Maths", "Chart reading", "Synthesis"];
+const d = (n: number) => ({ "--d": n }) as React.CSSProperties;
 
 export default function Home() {
   const cases = listCases();
@@ -23,152 +25,167 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
-      <main id="main">
+      <main id="main" className="mx-auto w-full max-w-6xl px-5 sm:px-8">
         {/* ---- Hero ---- */}
-        <section className="mx-auto grid min-h-[calc(100svh-4rem)] w-full max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.05fr_1fr]">
-          <div>
-            <p className="enter num text-xs uppercase tracking-[0.22em] text-amber">
-              Consulting case interview practice
+        <section className="flex min-h-[calc(100svh-5rem)] flex-col justify-center py-12">
+          <p className="enter label text-muted-foreground">Less framework. More judgement.</p>
+          <h1 className="mt-6 text-[clamp(3.4rem,11vw,9.5rem)] uppercase leading-[0.88]">
+            <span className="enter block" style={d(1)}>
+              Stop memorising.
+            </span>
+            <span className="enter mt-[0.08em] block" style={d(2)}>
+              <span className="mark italic" style={d(2)}>
+                Start solving.
+              </span>
+            </span>
+          </h1>
+          <div className="enter mt-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-10" style={d(3)}>
+            <p className="max-w-sm text-lg leading-snug text-pretty">
+              Case interviews on the real numbers Indian companies filed this quarter, with an interviewer who pushes back.
             </p>
-            <h1 className="enter mt-5 text-[3.4rem] leading-[0.95] text-balance sm:text-7xl lg:text-[5.4rem]" style={{ "--d": 1 } as React.CSSProperties}>
-              Crack cases built on <em className="text-ember">real Indian companies.</em>
-            </h1>
-            <p className="enter mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground text-pretty" style={{ "--d": 2 } as React.CSSProperties}>
-              <span className="num text-foreground">{cases.length}</span> cases built from the July to September 2026 results these companies filed with
-              NSE. An AI interviewer pushes back, every number cites its page, and you finish with a scorecard.
+            <Link href="/cases" className="btn-ember inline-flex h-12 items-center justify-between gap-8 px-5 text-base sm:w-auto">
+              Start a practice case <ArrowDownRight className="size-4" aria-hidden />
+            </Link>
+            <p className="label text-muted-foreground sm:ml-auto sm:text-right">
+              <span className="num text-foreground">{cases.length}</span> cases / NSE filings
+              <br />
+              July to September 2026
             </p>
-            <div className="enter mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ "--d": 3 } as React.CSSProperties}>
-              <Link href="/cases" className="btn-ember inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold">
-                Start a practice case <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              <Link href="/progress" className="link-draw inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground hover:text-foreground">
-                See your progress
-              </Link>
-            </div>
-          </div>
-
-          {/* The case room, as it really looks */}
-          <div className="enter relative" style={{ "--d": 2 } as React.CSSProperties} aria-hidden>
-            <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(closest-side,oklch(0.72_0.19_47/0.22),transparent)]" />
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-black/40">
-              <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-                <span className="size-2.5 rounded-full bg-rust" />
-                <span className="size-2.5 rounded-full bg-amber/70" />
-                <span className="size-2.5 rounded-full bg-muted" />
-                <span className="ml-3 truncate text-xs text-muted-foreground">{demo.title}</span>
-                <span className="num ml-auto text-xs text-muted-foreground">
-                  12:40 <span className="opacity-60">/ 25:00</span>
-                </span>
-              </div>
-              <div className="space-y-3 p-4">
-                <div className="max-w-[88%] rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-relaxed">
-                  <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Interviewer</p>
-                  Revenue is up 25.9% and the airline still lost money. Where would you look first?
-                </div>
-                <div className="ml-auto max-w-[80%] rounded-xl bg-ember/15 px-3.5 py-2.5 text-sm leading-relaxed">
-                  <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">You</p>
-                  Costs. Can I see how each cost line moved?
-                </div>
-                <div className="reveal rounded-xl border border-ember/40 bg-background/60 p-3.5" style={{ animationDelay: "900ms" }}>
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-ember">Exhibit unlocked</p>
-                  <p className="mt-1 text-sm font-semibold">{ex.title}</p>
-                  <table className="mt-2 w-full text-xs">
-                    <thead>
-                      <tr className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {ex.columns.map((c, i) => (
-                          <th key={c} scope="col" className={i === 0 ? "py-1 text-left font-medium" : "whitespace-nowrap py-1 pl-3 text-right font-medium"}>
-                            {c}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ex.rows.slice(0, 4).map((r) => (
-                        <tr key={String(r[0])} className="border-t border-border/60">
-                          <td className="py-1.5 pr-2 text-muted-foreground">{r[0]}</td>
-                          <td className="num whitespace-nowrap py-1.5 pl-3 text-right">{r[1]}</td>
-                          <td className="num whitespace-nowrap py-1.5 pl-3 text-right">{r[2]}</td>
-                          <td className="num whitespace-nowrap py-1.5 pl-3 text-right text-ember">{r[3]}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="mt-2 text-[10px] text-muted-foreground">
-                    Source: investor presentation, slide <span className="num">{ex.source.slide}</span> (PDF page{" "}
-                    <span className="num">{ex.source.pdfPage}</span>)
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
-        {/* ---- How a case runs ---- */}
-        <section className="border-y border-border/60 bg-surface/60">
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-            <h2 className="max-w-2xl text-5xl leading-none sm:text-6xl">
-              Four stages, <em className="text-ember">one interviewer</em> who doesn&apos;t let you coast.
-            </h2>
-            <ol className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-              {STAGES.map((s) => (
-                <li key={s.n} className="group bg-card p-6 transition-colors hover:bg-accent">
-                  <span className="num text-sm text-ember">{s.n}</span>
-                  <h3 className="font-display mt-6 text-3xl">{s.name}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-                  <span aria-hidden className="mt-6 block h-px w-8 bg-ember transition-all duration-500 group-hover:w-full" />
+        {/* ---- The case room, as a file ---- */}
+        <div className="flex items-center justify-between border-y border-ink py-3.5">
+          <span className="label">The case room</span>
+          <span className="label hidden text-muted-foreground sm:inline">
+            {STAGES.map((s, i) => (
+              <span key={s} className="ml-5">
+                <span className="num">0{i + 1}</span> / {s}
+              </span>
+            ))}
+          </span>
+        </div>
+
+        <section className="grid gap-10 py-14 lg:grid-cols-[0.9fr_1.15fr_0.95fr] lg:gap-12 lg:py-20">
+          {/* 01 Ask */}
+          <div>
+            <div className="flex items-baseline gap-3">
+              <span className="label num text-muted-foreground">01</span>
+              <h2 className="text-5xl leading-none">Ask.</h2>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">The interviewer answers only from the case. Vague questions get vague answers.</p>
+            <div className="mt-7 space-y-3 text-sm leading-relaxed" aria-hidden>
+              <div className="pop-in border-l-2 border-ink bg-card px-4 py-3" style={{ animationDelay: "500ms" }}>
+                <p className="label mb-1 text-muted-foreground">Interviewer</p>
+                Revenue is up 25.9% and the airline still lost money. Where would you look first?
+              </div>
+              <div className="pop-in ml-8 border-l-2 border-ember bg-amber/25 px-4 py-3" style={{ animationDelay: "900ms" }}>
+                <p className="label mb-1 text-rust">You</p>
+                Costs. Can I see how each cost line moved?
+              </div>
+            </div>
+          </div>
+
+          {/* The exhibit, unlocked */}
+          <div className="relative border border-ink bg-card p-5 sm:p-6" aria-label={`Example exhibit: ${ex.title}`}>
+            <div className="flex items-center justify-between">
+              <span className="label text-muted-foreground">Exhibit / 02</span>
+              <span className="stamp text-rust" style={d(4)}>
+                Unlocked
+              </span>
+            </div>
+            <p className="mt-4 font-display text-3xl leading-tight">{ex.title}</p>
+            <div className="-mx-1 overflow-x-auto px-1">
+              <table className="mt-4 w-full min-w-[19rem] text-sm">
+                <thead>
+                  <tr className="label border-b border-ink text-muted-foreground">
+                    {ex.columns.map((c, i) => (
+                      <th key={c} scope="col" className={i === 0 ? "py-2 text-left font-normal" : "whitespace-nowrap py-2 pl-3 text-right font-normal"}>
+                        {c}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ex.rows.slice(0, 4).map((r) => (
+                    <tr key={String(r[0])} className="border-b border-border">
+                      <td className="py-2.5 pr-2">{r[0]}</td>
+                      <td className="num whitespace-nowrap py-2.5 pl-3 text-right text-muted-foreground">{r[1]}</td>
+                      <td className="num whitespace-nowrap py-2.5 pl-3 text-right">{r[2]}</td>
+                      <td className="num whitespace-nowrap py-2.5 pl-3 text-right font-semibold text-rust">{r[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Source: investor presentation, slide <span className="num">{ex.source.slide}</span> (PDF page{" "}
+              <span className="num">{ex.source.pdfPage}</span>)
+            </p>
+          </div>
+
+          {/* 02 Get scored */}
+          <div>
+            <div className="flex items-baseline gap-3">
+              <span className="label num text-muted-foreground">02</span>
+              <h2 className="text-5xl leading-none">Get scored.</h2>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              The server marks your maths. Every quote on the card is something you typed.
+            </p>
+            <div className="mt-7 flex items-end gap-2">
+              <span className="font-display text-8xl leading-[0.8]">3.8</span>
+              <span className="num pb-1 text-muted-foreground">/ 5</span>
+            </div>
+            <ul className="mt-6 space-y-3" aria-label="The five scored skills">
+              {SKILLS.map(([s, v], i) => (
+                <li key={s}>
+                  <div className="flex justify-between text-sm">
+                    <span>{s}</span>
+                    <span className="num text-muted-foreground">{v}/5</span>
+                  </div>
+                  <span className="mt-1.5 block h-2 bg-muted">
+                    <span className="grow-x flare block h-full" style={{ width: `${v * 20}%`, ...d(i + 4) }} />
+                  </span>
                 </li>
               ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ---- Scorecard ---- */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:py-28">
-          <div>
-            <h2 className="text-5xl leading-none sm:text-6xl">
-              A scorecard on <em className="text-ember">five skills</em>, with your own words as evidence.
-            </h2>
-            <p className="mt-6 max-w-md leading-relaxed text-muted-foreground">
-              The server marks your maths. The rest is scored against the case rubric, and every quote on the card is
-              something you actually typed. Your progress page then names your weakest skill and the next case to drill it.
-            </p>
-            <Link href="/cases" className="btn-ember mt-8 inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold">
-              Pick a case <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <ul className="space-y-4 rounded-2xl border border-border bg-card p-6" aria-label="The five scored skills">
-            {SKILLS.map((s, i) => (
-              <li key={s} className="flex items-center gap-4">
-                <span className="w-28 shrink-0 text-sm">{s}</span>
-                <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                  <span
-                    className="grow-x absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-rust to-ember"
-                    style={{ width: `${[78, 62, 90, 55, 70][i]}%`, "--d": i } as React.CSSProperties}
-                  />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* ---- Companies + close ---- */}
-        <section className="border-t border-border/60">
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-            <p className="num text-xs uppercase tracking-[0.22em] text-muted-foreground">On the case list now</p>
-            <p className="mt-6 font-display text-4xl leading-tight text-balance sm:text-6xl">
-              {companies.map((c, i) => (
-                <span key={c}>
-                  <span className="transition-colors hover:text-ember">{c}</span>
-                  {i < companies.length - 1 && <span className="text-ember/60"> · </span>}
-                </span>
-              ))}
-            </p>
-            <Link href="/cases" className="btn-ember mt-12 inline-flex h-12 items-center gap-2 rounded-full px-7 text-base font-semibold">
-              Start a practice case <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            </ul>
           </div>
         </section>
       </main>
+
+      {/* ---- Flare band: the companies ---- */}
+      <section className="flare-flow border-y border-ink text-ink">
+        <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
+          <p className="label">On the case list now</p>
+          <p className="mt-6 font-display text-4xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
+            {companies.map((c, i) => (
+              <span key={c}>
+                <span className={i % 2 ? "italic" : undefined}>{c}</span>
+                {i < companies.length - 1 && <span className="opacity-50"> / </span>}
+              </span>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      {/* ---- Close ---- */}
+      <section className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+        <h2 className="text-[clamp(2.8rem,8vw,7rem)] uppercase leading-[0.9]">
+          Your next interview
+          <span className="mt-[0.08em] block">
+            <span className="mark italic">is a case.</span>
+          </span>
+        </h2>
+        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Link href="/cases" className="btn-ember inline-flex h-12 items-center justify-between gap-8 px-5 text-base">
+            Pick a case <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
+          <Link href="/progress" className="btn-ink inline-flex h-12 items-center justify-between gap-8 px-5 text-base">
+            See your progress <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+      </section>
 
       <SiteFooter />
     </div>

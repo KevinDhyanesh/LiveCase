@@ -145,13 +145,13 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <header className="border-b border-ink bg-background/90 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
           <Wordmark />
           <div className="min-w-0 flex-1">
-            <p className="font-display truncate text-xl leading-tight">{caseInfo.title}</p>
-            <p className="text-xs text-muted-foreground">
-              {caseInfo.company} · {caseInfo.caseType}
+            <p className="font-display truncate text-2xl leading-tight">{caseInfo.title}</p>
+            <p className="label text-muted-foreground">
+              {caseInfo.company} / {caseInfo.caseType}
             </p>
           </div>
           <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
@@ -160,7 +160,7 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
           </div>
         </div>
         {/* Phone: one panel at a time */}
-        <div role="tablist" aria-label="Case room panels" className="grid grid-cols-3 border-t border-border/70 lg:hidden">
+        <div role="group" aria-label="Case room panels" className="grid grid-cols-3 border-t border-ink lg:hidden">
           {(
             [
               ["chat", "Interview"],
@@ -171,24 +171,23 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
             <button
               key={id}
               type="button"
-              role="tab"
-              aria-selected={panel === id}
+              aria-pressed={panel === id}
               onClick={() => {
                 setPanel(id);
                 if (id === "exhibits") setUnseen(0);
               }}
               className={cn(
                 "relative min-h-11 text-sm transition-colors",
-                panel === id ? "text-foreground" : "text-muted-foreground"
+                panel === id ? "bg-ink text-paper" : "text-muted-foreground"
               )}
             >
               {label}
               {id === "exhibits" && unseen > 0 && panel !== "exhibits" && (
-                <span className="absolute right-3 top-2 size-2 rounded-full bg-ember typing-dot" aria-label="New exhibit" />
+                <span className="absolute right-3 top-2 size-2 bg-ember typing-dot" aria-label="New exhibit" />
               )}
               <span
                 aria-hidden
-                className={cn("absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-ember transition-transform duration-300", panel === id ? "scale-x-100" : "scale-x-0")}
+                className={cn("flare absolute inset-x-0 bottom-0 h-1 transition-transform duration-300", panel === id ? "scale-x-100" : "scale-x-0")}
               />
             </button>
           ))}
@@ -197,7 +196,7 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
 
       <main id="main" className="grid min-h-0 flex-1 gap-4 p-3 sm:p-4 lg:grid-cols-[1.1fr_1fr]">
         <section
-          className={cn("min-h-0 flex-col rounded-2xl border border-border bg-card", panel === "chat" ? "flex" : "hidden lg:flex")}
+          className={cn("min-h-0 flex-col border border-ink bg-card", panel === "chat" ? "flex" : "hidden lg:flex")}
           aria-label="Interview"
         >
           <div className="min-h-0 flex-1 space-y-4 overflow-auto p-4 sm:p-5" aria-live="polite">
@@ -205,11 +204,11 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
               <div key={i} className={cn("pop-in flex", m.role === "candidate" && "justify-end")}>
                 <div
                   className={cn(
-                    "max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[15px] leading-relaxed",
-                    m.role === "interviewer" ? "rounded-tl-md bg-muted" : "rounded-tr-md bg-ember/15"
+                    "max-w-[88%] whitespace-pre-wrap border-l-2 px-4 py-3 text-[15px] leading-relaxed",
+                    m.role === "interviewer" ? "border-ink bg-muted" : "border-ember bg-amber/25"
                   )}
                 >
-                  <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className={cn("label mb-1", m.role === "interviewer" ? "text-muted-foreground" : "text-rust")}>
                     {m.role === "interviewer" ? "Interviewer" : "You"}
                   </p>
                   {m.text}
@@ -217,24 +216,29 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
               </div>
             ))}
             {sending && (
-              <div className="pop-in flex w-fit items-center gap-1.5 rounded-2xl rounded-tl-md bg-muted px-4 py-3" role="status">
+              <div className="pop-in flex w-fit items-center gap-1.5 border-l-2 border-ink bg-muted px-4 py-3" role="status">
                 <span className="sr-only">Interviewer is thinking</span>
                 {[0, 1, 2].map((d) => (
-                  <span key={d} aria-hidden className="typing-dot size-1.5 rounded-full bg-ember" style={{ animationDelay: `${d * 160}ms` }} />
+                  <span key={d} aria-hidden className="typing-dot size-2 bg-ember" style={{ animationDelay: `${d * 160}ms` }} />
                 ))}
               </div>
             )}
             {reveal && (
-              <div className="reveal rounded-2xl border border-ember/40 bg-background/40 p-5 text-sm">
-                <h3 className="font-display text-3xl text-ember">The answer</h3>
+              <div className="reveal border border-ink bg-background p-5 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-display text-4xl uppercase leading-none">
+                    The <span className="mark italic">answer.</span>
+                  </h3>
+                  <span className="stamp text-rust">Case closed</span>
+                </div>
                 <p className="mt-2 leading-relaxed">{reveal.rootCause}</p>
-                <h4 className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Worked maths</h4>
+                <h4 className="label mt-5 text-muted-foreground">Worked maths</h4>
                 <ul className="num mt-2 space-y-1.5 text-xs leading-relaxed">
                   {reveal.workedMaths.map((w) => (
-                    <li key={w} className="border-l-2 border-ember/50 pl-3">{w}</li>
+                    <li key={w} className="border-l-2 border-ember pl-3">{w}</li>
                   ))}
                 </ul>
-                <h4 className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Model answer</h4>
+                <h4 className="label mt-5 text-muted-foreground">Model answer</h4>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{reveal.modelAnswer}</p>
                 <Button className="mt-5 min-h-11" variant="outline" onClick={() => void restart()}>Try the case again</Button>
               </div>
@@ -253,7 +257,7 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
           )}
 
           <form
-            className="flex items-end gap-2 border-t border-border p-3"
+            className="flex items-end gap-2 border-t border-ink p-3"
             onSubmit={(e) => {
               e.preventDefault();
               void send();
@@ -273,13 +277,13 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
               disabled={!sessionId || done}
               placeholder={done ? "Case finished." : "Ask a question or share your thinking. Enter to send."}
               aria-label="Your message"
-              className="min-h-12 flex-1 resize-none rounded-xl border border-input bg-background/40 px-3.5 py-2.5 text-[15px] outline-none transition-colors focus-visible:border-ember disabled:opacity-50"
+              className="min-h-12 flex-1 resize-none border-0 border-b border-ink bg-transparent px-1 py-2.5 text-[15px] outline-none transition-colors focus-visible:border-b-2 focus-visible:border-ember disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={!input.trim() || sending || !sessionId || done}
               aria-label="Send"
-              className="btn-ember grid size-12 shrink-0 place-items-center rounded-xl disabled:pointer-events-none disabled:opacity-40"
+              className="btn-ember grid size-12 shrink-0 place-items-center disabled:pointer-events-none disabled:opacity-40"
             >
               <ArrowUp className="size-5" />
             </button>
@@ -290,12 +294,12 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
           <div className={cn("min-h-0 flex-1 flex-col", panel === "notes" ? "hidden lg:flex" : "flex")}>
             <ExhibitPanel exhibits={exhibits} totalCount={caseInfo.exhibits.length} />
           </div>
-          <details open={panel === "notes" || undefined} className={cn("rounded-2xl border border-border bg-card", panel === "exhibits" && "hidden lg:block")}>
-            <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">Scratchpad</summary>
+          <details open={panel === "notes" || undefined} className={cn("border border-ink bg-card", panel === "exhibits" && "hidden lg:block")}>
+            <summary className="label min-h-11 cursor-pointer px-5 py-3.5">Scratchpad / rough working</summary>
             <textarea
               aria-label="Scratchpad"
               placeholder="Rough working. Only you can see this, and it isn't saved."
-              className="num h-48 w-full resize-y border-t border-border bg-transparent p-5 text-sm outline-none"
+              className="num h-48 w-full resize-y border-t border-ink bg-[repeating-linear-gradient(transparent,transparent_27px,var(--border)_28px)] bg-transparent p-5 text-sm leading-7 outline-none"
             />
           </details>
         </div>

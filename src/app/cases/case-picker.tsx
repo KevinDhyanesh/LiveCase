@@ -13,7 +13,7 @@ function DifficultyMark({ d }: { d: Difficulty }) {
     <span className="inline-flex items-center gap-1.5">
       <span aria-hidden className="flex gap-0.5">
         {[1, 2, 3].map((n) => (
-          <span key={n} className={cn("size-1.5 rounded-full", n <= LEVEL[d] ? "bg-ember" : "bg-muted")} />
+          <span key={n} className={cn("size-2 border border-ink", n <= LEVEL[d] ? "bg-ember" : "bg-transparent")} />
         ))}
       </span>
       <span>{d}</span>
@@ -28,8 +28,8 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 items-center rounded-full border px-4 text-sm transition-all duration-200 active:scale-[0.97]",
-        active ? "border-ember bg-ember text-primary-foreground" : "border-border text-muted-foreground hover:border-ember/50 hover:text-foreground"
+        "inline-flex min-h-11 items-center border-b px-4 text-sm transition-colors duration-200 active:translate-y-px",
+        active ? "border-ink bg-ink text-paper" : "border-border text-muted-foreground hover:border-ink hover:text-foreground"
       )}
     >
       {children}
@@ -37,18 +37,19 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-function Tile({ c, isNew }: { c: PickerCase; isNew: boolean }) {
+function Tile({ c, isNew, n }: { c: PickerCase; isNew: boolean; n?: number }) {
   return (
-    <Link href={`/case/${c.id}`} className="lift group flex h-full flex-col rounded-2xl border border-border bg-card p-6">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+    <Link href={`/case/${c.id}`} className="lift group flex h-full flex-col border border-ink bg-card p-6">
+      <div className="label flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+        {n !== undefined && <span className="num text-foreground">Case / {String(n + 1).padStart(2, "0")}</span>}
         <span>{c.caseType}</span>
         <DifficultyMark d={c.difficulty} />
-        {isNew && <span className="ml-auto rounded-full border border-ember/50 px-2 py-0.5 text-[10px] font-semibold text-ember">New</span>}
+        {isNew && <span className="stamp ml-auto text-rust">New</span>}
       </div>
-      <p className="font-display mt-6 text-3xl leading-none">{c.company}</p>
+      <p className="font-display mt-6 text-4xl leading-[0.95]">{c.company}</p>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.title}</p>
-      <span className="mt-auto pt-6 text-sm text-ember">
-        <span className="link-draw">Start case</span> <span aria-hidden className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+      <span className="mt-auto flex items-center justify-between border-t border-border pt-4 text-sm font-medium">
+        <span className="link-draw">Start case</span> <span aria-hidden className="flare grid size-8 place-items-center border border-ink transition-transform duration-300 group-hover:translate-x-1">→</span>
       </span>
     </Link>
   );
@@ -80,14 +81,14 @@ export function CasePicker({ cases, newIds }: { cases: PickerCase[]; newIds: str
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Case type">
-          <span className="mr-1 text-xs text-muted-foreground">Type</span>
+          <span className="label mr-2 text-muted-foreground">Type</span>
           <Chip active={!caseType} onClick={() => setCaseType(undefined)}>All</Chip>
           {types.map((t) => (
             <Chip key={t} active={caseType === t} onClick={() => setCaseType(caseType === t ? undefined : t)}>{t}</Chip>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Difficulty">
-          <span className="mr-1 text-xs text-muted-foreground">Difficulty</span>
+          <span className="label mr-2 text-muted-foreground">Difficulty</span>
           <Chip active={!difficulty} onClick={() => setDifficulty(undefined)}>All</Chip>
           {DIFFICULTIES.map((d) => (
             <Chip key={d} active={difficulty === d} onClick={() => setDifficulty(difficulty === d ? undefined : d)}>{d}</Chip>
@@ -95,7 +96,7 @@ export function CasePicker({ cases, newIds }: { cases: PickerCase[]; newIds: str
         </div>
       </div>
 
-      <p className="mt-5 text-xs text-muted-foreground" aria-live="polite">
+      <p className="label mt-6 text-muted-foreground" aria-live="polite">
         <span className="num">{shown.length}</span> of <span className="num">{cases.length}</span> cases
       </p>
       {shown.length === 0 ? (
@@ -104,7 +105,7 @@ export function CasePicker({ cases, newIds }: { cases: PickerCase[]; newIds: str
         <ul key={`${caseType}-${difficulty}`} className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((c, i) => (
             <li key={c.id} className="enter" style={{ "--d": Math.min(i, 8) * 0.5 } as React.CSSProperties}>
-              <Tile c={c} isNew={isNew(c.id)} />
+              <Tile c={c} isNew={isNew(c.id)} n={i} />
             </li>
           ))}
         </ul>

@@ -99,7 +99,7 @@ export function DraftEditor({
             <Button
               onClick={() => void publish()}
               disabled={busy !== null || (!dirty && !check.publishable)}
-              className="btn-ember min-h-11 rounded-full px-6 font-semibold"
+              className="btn-ember min-h-11 px-6 font-semibold"
             >
               {busy === "publish" ? "Publishing…" : "Publish"}
             </Button>

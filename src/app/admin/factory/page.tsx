@@ -19,9 +19,12 @@ export default async function FactoryPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-    <SiteHeader right={<span className="rounded-full border border-ember/50 px-2.5 py-0.5 text-xs text-ember">Admin</span>} />
+    <SiteHeader right={<span className="stamp text-rust">Admin</span>} />
     <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-8">
-      <h1 className="enter text-5xl leading-none sm:text-6xl">Case <em className="text-ember">factory</em></h1>
+      <p className="enter label text-muted-foreground">Admin / New cases</p>
+      <h1 className="enter mt-5 text-[clamp(2.8rem,8vw,6.5rem)] uppercase leading-[0.95]" style={{ "--d": 1 } as React.CSSProperties}>
+        Case <span className="mark italic" style={{ "--d": 1 } as React.CSSProperties}>factory.</span>
+      </h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         Paste text from a company&apos;s results report. The AI drafts a case, the server checks that every exhibit
         number is in your text, and you publish it when it&apos;s clean.

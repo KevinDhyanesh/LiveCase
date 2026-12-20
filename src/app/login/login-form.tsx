@@ -1,12 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { authenticate, type AuthState } from "./actions";
 
 const input =
-  "h-12 w-full rounded-xl border border-input bg-card px-4 text-[15px] outline-none transition-colors focus-visible:border-ember";
+  "h-12 w-full border-0 border-b border-ink bg-transparent px-0 text-lg outline-none transition-colors focus-visible:border-b-2 focus-visible:border-ember";
 
 type Mode = "signin" | "signup";
 
@@ -18,17 +17,16 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <div className="mt-8">
-      <div role="tablist" aria-label="Sign in or create an account" className="grid grid-cols-2 rounded-full border border-border bg-card p-1 text-sm">
+      <div role="group" aria-label="Sign in or create an account" className="grid grid-cols-2 text-sm">
         {(["signin", "signup"] as const).map((m) => (
           <button
             key={m}
             type="button"
-            role="tab"
-            aria-selected={mode === m}
+            aria-pressed={mode === m}
             onClick={() => setMode(m)}
             className={cn(
-              "min-h-10 rounded-full font-medium transition-all duration-300",
-              mode === m ? "bg-ember text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              "min-h-11 border-b font-medium transition-colors duration-200",
+              mode === m ? "border-ink bg-ink text-paper" : "border-border text-muted-foreground hover:border-ink hover:text-foreground"
             )}
           >
             {m === "signin" ? "Sign in" : "Create account"}
@@ -40,11 +38,11 @@ export function LoginForm({ next }: { next?: string }) {
         <input type="hidden" name="intent" value={mode} />
         {next && <input type="hidden" name="next" value={next} />}
         <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Email</span>
+          <span className="label block text-muted-foreground">Email</span>
           <input className={input} name="email" type="email" autoComplete="email" required />
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">Password</span>
+          <span className="label block text-muted-foreground">Password</span>
           <input
             className={input}
             name="password"
@@ -70,11 +68,12 @@ export function LoginForm({ next }: { next?: string }) {
             )}
           </p>
         )}
-        {shown.message && <p role="status" className="text-sm text-ember">{shown.message}</p>}
+        {shown.message && <p role="status" className="text-sm text-rust">{shown.message}</p>}
 
-        <Button type="submit" disabled={pending} className="btn-ember h-12 w-full rounded-full text-base font-semibold">
+        <button type="submit" disabled={pending} className="btn-ember mt-2 inline-flex h-12 w-full items-center justify-between px-5 text-base">
           {pending ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
-        </Button>
+          <span aria-hidden>↗</span>
+        </button>
       </form>
     </div>
   );

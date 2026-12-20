@@ -33,43 +33,44 @@ export default async function HistoryPage() {
       <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-8 sm:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="enter text-5xl leading-none sm:text-7xl">
-              Your <em className="text-ember">cases</em>
+            <p className="enter label text-muted-foreground">Your file / History</p>
+            <h1 className="enter mt-5 text-[clamp(2.8rem,8vw,6.5rem)] uppercase leading-[0.95]" style={{ "--d": 1 } as React.CSSProperties}>
+              Your <span className="mark italic" style={{ "--d": 1 } as React.CSSProperties}>cases.</span>
             </h1>
-            <p className="mt-3 text-sm text-muted-foreground">Signed in as {user.email}</p>
+            <p className="mt-4 text-sm text-muted-foreground">Signed in as {user.email}</p>
           </div>
-          <Link href="/cases" className="btn-ember inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold">
+          <Link href="/cases" className="btn-ember inline-flex min-h-11 items-center px-6 text-sm font-semibold">
             New case
           </Link>
         </div>
 
         {data.error && <p role="alert" className="mt-6 text-sm text-destructive">{data.error}</p>}
         {data.sessions?.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-dashed border-border p-10 text-center">
+          <div className="mt-10 border border-dashed border-ink p-10 text-center">
             <p className="font-display text-3xl">Nothing here yet.</p>
             <p className="mt-2 text-sm text-muted-foreground">Start a case and it will be saved here, ready to resume.</p>
           </div>
         )}
 
         {!!data.sessions?.length && (
-          <ul className="mt-10 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+          <ul className="mt-10 border-t border-ink">
             {data.sessions.map((s, i) => (
-              <li key={s.id} className="enter" style={{ "--d": Math.min(i, 6) * 0.5 } as React.CSSProperties}>
+              <li key={s.id} className="enter border-b border-ink" style={{ "--d": Math.min(i, 6) * 0.5 } as React.CSSProperties}>
                 <Link
                   href={`/case/${s.caseId}?session=${s.id}`}
-                  className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-accent/60"
+                  className="group flex items-center gap-4 px-2 py-5 transition-colors hover:bg-amber/20 sm:px-4"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-display truncate text-2xl leading-tight">{s.caseTitle}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="label mt-1.5 text-muted-foreground">
                       <span className="num">{fmtDate(s.startedAt)}</span> ·{" "}
-                      {s.stage === "done" ? "Finished" : <span className="text-amber">In progress, {s.stage}</span>}
+                      {s.stage === "done" ? "Finished" : <span className="text-rust">In progress / {s.stage}</span>}
                     </p>
                   </div>
-                  <span className="num w-16 text-right text-lg">{s.overall != null ? s.overall.toFixed(1) : "–"}</span>
-                  <span className="text-sm text-ember">
+                  <span className="w-16 text-right font-display text-4xl leading-none">{s.overall != null ? s.overall.toFixed(1) : "–"}</span>
+                  <span className="hidden text-sm font-medium sm:inline">
                     {s.stage === "done" ? "View" : "Resume"}{" "}
-                    <span aria-hidden className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                    <span aria-hidden className="flare ml-1 inline-grid size-8 place-items-center border border-ink transition-transform duration-300 group-hover:translate-x-1">→</span>
                   </span>
                 </Link>
               </li>
