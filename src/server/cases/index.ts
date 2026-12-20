@@ -1,10 +1,11 @@
-import "server-only";
+﻿import "server-only";
 import { CaseSeedSchema, type CaseSeed } from "./schema";
 import { asianPaintsQ2Fy27 } from "./asian-paints-q2-fy27";
+import { indigoQ2Fy27 } from "./indigo-q2-fy27";
 
 // Validate every seed once at load, so a typo fails loudly instead of mid-case.
 const cases: Record<string, CaseSeed> = Object.fromEntries(
-  [asianPaintsQ2Fy27].map((c) => {
+  [asianPaintsQ2Fy27, indigoQ2Fy27].map((c) => {
     const parsed = CaseSeedSchema.parse(c);
     return [parsed.id, parsed];
   })
