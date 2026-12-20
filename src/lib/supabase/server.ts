@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 
 // Supabase client for Server Components, Server Actions and Route Handlers,
 // acting as the signed-in user (publishable key + their auth cookies).
@@ -31,6 +32,9 @@ export async function createClient() {
  * isAdmin comes from app_metadata (set only by SQL on the server), never user_metadata, which users can edit.
  */
 export async function getUser(): Promise<{ id: string; email: string | null; isAdmin: boolean } | null> {
+  // Checking the sign-in reads the clock (token expiry). io() tells Next.js this happens per request,
+  // not while prerendering; without it pages show a "Blocking Route ... Date.now()" error.
+  await io();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
