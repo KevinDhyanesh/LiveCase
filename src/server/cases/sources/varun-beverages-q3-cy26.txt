@@ -1,0 +1,49 @@
+Varun Beverages Limited, Q3 & 9M CY2026 Results Presentation (filed with NSE, 30 Oct 2026)
+https://nsearchives.nseindia.in/corporate/VBL_30102026115937_Presentation.pdf
+Transcribed from the official PDF. PDF page = printed slide number + 1 (page 1 is the cover letter). Q3 CY2026 = July to September 2026.
+
+[page 12]
+Slide 11. Consolidated Profit & Loss Statement. Particulars (Rs. million) | Q3 2026 | Q3 2025 | YoY(%)
+1. Income
+(a) Revenue from operations 68,155.86 | 51,124.38 | 33.3%
+(b) Excise Duty 2,080.28 | 1,517.44 | 37.1%
+Net Revenues 66,075.58 | 49,606.94 | 33.2%
+(c) Other income 1198.62 | 1,475.63 | -18.8%
+2. Expenses
+(a) Cost of materials consumed 29,096.15 | 19,374.15 | 50.2%
+(b) Purchase of stock-in-trade 1,006.44 | 889.08 | 13.2%
+(c) Changes in inventories of FG, WIP and stock-in-trade 891.14 | 1,349.52 | -34.0%
+(d) Employee benefits expense 6,025.57 | 5,642.14 | 6.8%
+(e) Finance costs 716.91 | 467.09 | 53.5%
+(f) Depreciation and amortisation expense 4,199.82 | 3,123.57 | 34.5%
+(g) Other expenses 14,789.19 | 10,947.97 | 35.1%
+Total expenses 56,725.22 | 41,793.52 | 35.7%
+EBITDA 14,267.09 | 11,404.08 | 25.1%
+3. Profit before share of loss of associates and joint ventures (1-2) 10,548.98 | 9,289.05 | 13.6%
+4. Share of loss of associates and joint ventures (22.82) | (16.76) | -36.2%
+5. Profit before tax (3+4) 10,526.16 | 9,272.29 | 13.5%
+6. Tax expense 2,220.24 | 1,957.19 | 13.4%
+7. Net profit after tax (5-6) 8,305.92 | 7,315.10 | 13.5%
+
+[page 13]
+Slide 12. Discussion on Financial & Operational Performance. Consolidated, in Rs. Million | Q3 CY26 | Q3 CY25 | Growth
+Sales volumes (mn unit cases*) 354.4 | 275.3 | 28.7%
+Revenue – Beverage sales 62,732.1 | 47,667.9 | 31.6%
+Revenue – Non beverage sales 3,343.5 | 1,939.0 | 72.4%
+Total Revenue 66,075.6 | 49,606.9 | 33.2%
+Realization per case – Beverages 177.0 | 173.1 | 2.2%
+Note 1: *A unit case is equal to 5.678 liters of beverage divided in 24 bottles of ~ 237 ml each.
+Consolidated sales volume grew by 28.7% to 354.4 million cases in Q3 CY2026 from 275.3 million cases in Q3 CY2025, driven by robust volume growth of 22.5% in India and 39.9% in International territories.
+Realization per case - beverages improved by 2.2% at the consolidated level supported by a 0.5% increase in India.
+International volumes includes 15.3 million cases during the quarter from the acquisition of Twizza in South Africa.
+CSD constituted 73.3%, JBD 4.8% and Packaged Drinking Water 21.9% in Q3 CY2026.
+
+[page 14]
+Slide 13. Discussion on Financial & Operational Performance.
+Gross Margins: Gross margins declined by 334 bps to 53.1% in Q3 CY2026, as the packaging cost (preforms, shrink film, closures, can, etc.) has increased due to geopolitical issues resulting in about 300bps decline in Gross Margins.
+Margins were also impacted by higher sale of non-beverage products like preforms, caps, etc. in India, which increased by 104% during the quarter and has a higher COGS, impacting gross margins by about 100bps in India.
+The increase in sugar prices by about 16% were largely offset by an increase in mix of low sugar / no sugar products growing from 44% in Q3 CY2025 to 88% in Q3 CY2026 in India.
+EBITDA: Consolidated EBITDA grew by 25.1% to Rs. 14,267.1 million in Q3 CY2026. The gross margin contraction by 334 bps was partly offset by operational leverage coming from robust sales volume growth in India and International territories resulting in EBITDA margins declining by only 140 bps to 21.6% in Q3 CY2026.
+PAT: PAT increased by 13.5% to Rs. 8,305.9 million in Q3 CY2026 from Rs. 7,315.1 million in Q3 CY2025 driven by strong volume growth in India and International territories.
+Depreciation and finance costs increased by 34.5% and 53.5%, respectively, primarily on account of the acquisition of Twizza in South Africa and the associated debt funding.
+Other income declined by 18.8% on account of relatively stable currencies during the quarter.
