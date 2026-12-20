@@ -1,0 +1,59 @@
+Havells India Limited, Q2 FY27 Unaudited Financial Results, information update (standalone; filed with NSE, 22 Oct 2026)
+https://nsearchives.nseindia.in/corporate/HAVELLS1_22102026141520_InfoUpdate_Q2_22102026.pdf
+Transcribed from the official PDF. PDF page = printed page number + 1 (page 1 is the cover letter). In Rs crores.
+
+[page 4]
+Printed page 3. Q2 FY27 (Quarter Ended September 30, 2026)
+34.6% YoY Net Revenue Growth | Rs 576 crores EBITDA, 30.5% Growth YoY | Rs 353 crores PAT | Rs 1,190 crores Cash & Cash Equivalent
+1. P&L Summary – Quarterly (In Rs crores) | Q2 FY27 | Q2 FY26 | YoY (%) | Q1 FY27
+Net Revenue (NR) 6,417 | 4,767 | 34.6% | 6,510
+Contribution 1,166 | 958 | 21.7% | 1,194
+as a % of NR 18.2% | 20.1% | | 18.3%
+Add: Depreciation / Amortization 128 | 105 | | 120
+Less: Advertising & Sales Promotion 136 | 131 | 4.1% | 286
+as a % of NR 2.1% | 2.7% | | 4.4%
+Less: Other SG&A 582 | 491 | 18.5% | 554
+as a % of NR 9.1% | 10.3% | | 8.5%
+EBITDA 576 | 442 | 30.5% | 474
+as a % of NR 9.0% | 9.3% | | 7.3%
+Depreciation / Amortization 128 | 105 | | 120
+Other Income (net) 28 | 77 | | 47
+Profit Before Tax 476 | 414 | 15.1% | 401
+as a % of NR 7.4% | 8.7% | | 6.2%
+Tax 123 | 96 | | 103
+Net Profit 353 | 317 | 11.1% | 298
+as a % of NR 5.5% | 6.7% | | 4.6%
+Results Summary:
+Strong business performance with growth in each category
+Consumption demand remained steady despite high inflation
+Contribution margins softer YoY mainly due to cables, where fall in aluminium prices during Q2 weighed on margins; rest of the portfolio held margins as calibrated price hikes offset raw material inflation
+Healthy EBITDA growth as operating leverage offset softer contribution margins
+PBT growth relatively moderated as last year base of 'Other Income' of Q2FY26 included Rs 45.27 crores one-time gain on sale of land & building of Faridabad facility
+
+[page 5]
+Printed page 4. 2. Segment Wise – Quarterly. 2.1 Revenue Analysis (In Rs crores) | Q2 FY27 | Q2 FY26 | YoY (%) | Q1 FY27
+Switchgears 782 | 595 | 31.3% | 608
+Cables 2,999 | 2,028 | 47.9% | 2,456
+Lighting & Fixtures 449 | 420 | 7.0% | 390
+Electrical Cons. Durables 1,072 | 968 | 10.7% | 1,113
+Renewables 329 | 133 | 147.8% | 314
+Others 171 | 144 | 19.3% | 169
+Sub Total 5,802 | 4,288 | 35.3% | 5,050
+Lloyd Consumer 615 | 479 | 28.4% | 1,460
+Total 6,417 | 4,767 | 34.6% | 6,510
+Cables growth led by commodity-linked price increases and mix towards higher sized cable
+2.2 Contribution Margin* Analysis (In %) | Q2 FY27 | Q2 FY26 | Q1 FY27
+Switchgears 38.1% | 37.3% | 36.7%
+Cables 13.9% | 17.7% | 16.1%
+Lighting & Fixtures 26.6% | 30.5% | 31.2%
+Electrical Cons. Durables 22.8% | 21.7% | 24.0%
+Renewables 13.5% | 10.5% | 8.3%
+Others 15.4% | 11.9% | 15.5%
+Sub Total 19.8% | 22.2% | 21.0%
+Lloyd Consumer 2.6% | 1.7% | 9.2%
+Total 18.2% | 20.1% | 18.3%
+* Contribution Margins = Net Revenue less Material Cost less Manufacturing Variables less Direct Selling Variables less Depreciation
+Cables margin impacted with volatility in aluminium prices; H1 contribution margin at ~15%, in line with long term average
+Rest of the portfolio contribution margin stable YoY
+Renewables margins improved with better product mix, while lighting margins soft due to certain project orders
+Lloyd contribution margins remained subdued with raw material inflation and under-absorption
