@@ -86,7 +86,8 @@ export async function publishDraft(id: string, ctx: FactoryCtx): Promise<Respons
     return error(409, `"${check.seed.id}" is a hand-built case. Choose a different id.`);
 
   try {
-    await ctx.factory.publish(id, check.seed);
+    // The publish date drives the picker's "new this week" row.
+    await ctx.factory.publish(id, { ...check.seed, publishedOn: new Date().toISOString().slice(0, 10) });
     return Response.json({ caseId: check.seed.id, url: `/case/${check.seed.id}` });
   } catch (err) {
     if (err instanceof CaseIdTakenError)

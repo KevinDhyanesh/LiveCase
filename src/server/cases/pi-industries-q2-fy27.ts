@@ -11,6 +11,8 @@ export const piIndustriesQ2Fy27: CaseSeed = {
   title: "PI Industries: a small sales dip, a big profit drop",
   company: "PI Industries",
   caseType: "Profitability",
+  difficulty: "Medium",
+  publishedOn: "2026-12-20",
   prompt:
     "PI Industries, an agrochemicals and life-sciences company, saw consolidated revenue fall 9% year on year in Q2 FY27, but net profit fell 70%. The CEO wants to understand why profit fell so much more than sales, and what to do next.",
   timerMinutes: 25,

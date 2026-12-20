@@ -11,6 +11,8 @@ export const jubilantFoodworksQ2Fy27: CaseSeed = {
   title: "Domino's India: more stores, slower stores?",
   company: "Jubilant FoodWorks (Domino's India)",
   caseType: "Growth strategy",
+  difficulty: "Medium",
+  publishedOn: "2026-12-20",
   prompt:
     "Jubilant FoodWorks runs Domino's in India. Domino's India revenue grew 9.2% year on year in Q2 FY27 while the company kept opening stores. The CEO asks: is our growth coming from the right place, and should we keep opening stores at this pace?",
   timerMinutes: 25,

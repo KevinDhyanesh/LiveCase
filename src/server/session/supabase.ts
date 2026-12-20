@@ -137,5 +137,29 @@ export function createSupabaseRepository(cases: CaseCatalog): SessionRepository 
         };
       });
     },
+
+    async listScoredForUser(userId) {
+      const { data, error } = await db()
+        .from("scores")
+        .select("session_id, overall, skills, created_at, case_sessions(case_id)")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: true })
+        .limit(500);
+      if (error) fail("list scores", error);
+      return (data ?? []).flatMap((r) => {
+        const session = Array.isArray(r.case_sessions) ? r.case_sessions[0] : r.case_sessions;
+        if (!session) return [];
+        const skills = Array.isArray(r.skills) ? (r.skills as { id: string; score: number }[]) : [];
+        return [
+          {
+            sessionId: r.session_id as string,
+            caseId: (session as { case_id: string }).case_id,
+            scoredAt: Date.parse(r.created_at as string),
+            overall: Number(r.overall),
+            skills: skills.map((k) => ({ id: k.id, score: Number(k.score) })),
+          },
+        ];
+      });
+    },
   };
 }

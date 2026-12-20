@@ -111,6 +111,7 @@ describe("factory handlers: drafting and publishing", () => {
     expect(res.status).toBe(200);
     expect((await res.json()).caseId).toBe("asian-paints-test");
     expect(factory.published.get("asian-paints-test")?.seed.rootCause).toBe(NEW_SEED.rootCause);
+    expect(factory.published.get("asian-paints-test")?.seed.publishedOn).toBe(new Date().toISOString().slice(0, 10));
     expect((await saveDraft(d.id, { seedJson: "{}" }, ctx())).status).toBe(409);
   });
 

@@ -1,6 +1,7 @@
 import type { CheckpointState, Stage } from "@/server/engine/stages";
 import type { AiMessage } from "@/server/ai/types";
 import type { Scorecard } from "@/server/scorecard/build";
+import type { ScoredCase } from "@/lib/progress";
 
 export type Session = {
   id: string;
@@ -40,4 +41,6 @@ export interface SessionRepository {
   save(session: Session): Promise<void>;
   saveScorecard(session: Session, card: Scorecard): Promise<void>;
   listForUser(userId: string): Promise<SessionSummary[]>;
+  /** Every scorecard the user has, for the progress dashboard. */
+  listScoredForUser(userId: string): Promise<ScoredCase[]>;
 }

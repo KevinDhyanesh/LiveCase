@@ -1,7 +1,9 @@
 ﻿import "server-only";
 import { z } from "zod";
 import type { CaseCatalog } from "@/server/cases/catalog";
-import { toPublicCase, toPublicExhibit } from "@/server/cases/public";
+import { toPickerCase, toPublicCase, toPublicExhibit } from "@/server/cases/public";
+import type { PickerCase } from "@/lib/picker";
+import { buildProgress } from "@/lib/progress";
 import type { CaseSeed } from "@/server/cases/schema";
 import type { AiProvider } from "@/server/ai/types";
 import { AiUnavailableError } from "@/server/ai/errors";
@@ -152,6 +154,29 @@ export async function getScorecard(sessionId: string, ctx: Ctx): Promise<Respons
     return error(500, "Something went wrong writing your scorecard. Please try again.");
   } finally {
     busy.delete(key);
+  }
+}
+
+/** Public picker data for every playable case (no prompts, exhibits or answers). */
+export async function listPickerCases(ctx: Pick<Ctx, "cases">): Promise<PickerCase[]> {
+  return (await ctx.cases.list()).map(toPickerCase);
+}
+
+/** The signed-in user's progress: score history, skill averages, weakest skill and next drill. */
+export async function getProgress(ctx: Ctx): Promise<Response> {
+  if (!ctx.userId) return error(401, SIGNED_OUT);
+  try {
+    const [scored, catalog] = await Promise.all([ctx.repo.listScoredForUser(ctx.userId), listPickerCases(ctx)]);
+    const progress = buildProgress(scored, catalog);
+    const byId = new Map(catalog.map((c) => [c.id, c]));
+    return Response.json({
+      ...progress,
+      history: progress.history.map((h) => ({ ...h, caseTitle: byId.get(h.caseId)?.title ?? h.caseId, company: byId.get(h.caseId)?.company ?? "" })),
+      nextDrill: progress.nextDrill ? { ...progress.nextDrill, case: byId.get(progress.nextDrill.caseId) } : null,
+    });
+  } catch (err) {
+    console.error("[livecase] progress failed", { err });
+    return error(500, "Could not load your progress. Please try again.");
   }
 }
 

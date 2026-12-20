@@ -11,6 +11,8 @@ export const varunBeveragesQ3Cy26: CaseSeed = {
   title: "Varun Beverages: a third more sales, an eighth more profit",
   company: "Varun Beverages",
   caseType: "Profitability",
+  difficulty: "Hard",
+  publishedOn: "2026-12-20",
   prompt:
     "Varun Beverages, PepsiCo's largest bottler outside the US, grew net revenue 33.2% year on year in July to September 2026 (its Q3 CY2026). Profit after tax grew only 13.5%. The CFO asks you to explain the gap and say which parts of it should worry the board.",
   timerMinutes: 25,

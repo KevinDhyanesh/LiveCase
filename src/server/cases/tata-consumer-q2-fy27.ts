@@ -11,6 +11,8 @@ export const tataConsumerQ2Fy27: CaseSeed = {
   title: "Tata Consumer: beyond tea",
   company: "Tata Consumer Products",
   caseType: "Growth strategy",
+  difficulty: "Medium",
+  publishedOn: "2026-12-20",
   prompt:
     "Tata Consumer Products, best known for Tata Tea and Tata Salt, grew consolidated revenue 14% in Q2 FY27 while its India tea business barely moved. The CEO asks: where is our growth really coming from, and should we keep shifting money and attention away from tea?",
   timerMinutes: 25,

@@ -11,6 +11,8 @@ export const eternalQ2Fy27: CaseSeed = {
   title: "Eternal: food delivery company, or quick commerce company?",
   company: "Eternal (Zomato, Blinkit)",
   caseType: "Growth strategy",
+  difficulty: "Medium",
+  publishedOn: "2026-12-20",
   prompt:
     "Eternal, the parent of Zomato and Blinkit, grew its consumer order value (NOV) 54% year on year in Q2 FY27 and nearly tripled adjusted EBITDA. The board wants a view: which business is now driving Eternal, and where should the next rupee of investment go?",
   timerMinutes: 25,

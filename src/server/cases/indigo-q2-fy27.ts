@@ -13,6 +13,8 @@ export const indigoQ2Fy27: CaseSeed = {
   title: "IndiGo: record revenue, still a loss",
   company: "InterGlobe Aviation (IndiGo)",
   caseType: "Profitability",
+  difficulty: "Hard",
+  publishedOn: "2026-12-20",
   prompt:
     "IndiGo grew revenue from operations 25.9% year on year in Q2 FY27 (July to September 2026), yet it still reported a net loss for the quarter. The CEO asks you: why is a fast-growing airline still losing money, and what should it do about it?",
   timerMinutes: 25,

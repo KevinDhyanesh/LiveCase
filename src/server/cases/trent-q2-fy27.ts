@@ -11,6 +11,8 @@ export const trentQ2Fy27: CaseSeed = {
   title: "Trent (Westside, Zudio): is the growth healthy?",
   company: "Trent",
   caseType: "Growth",
+  difficulty: "Hard",
+  publishedOn: "2026-12-20",
   prompt:
     "Trent, the Tata group retailer behind Westside and Zudio, grew standalone revenue 23% to ₹5,788 crore in Q2 FY27, but its profit after tax grew only 9%. A board member worries that growth is getting more expensive. Is Trent's growth healthy, and where is it coming from?",
   timerMinutes: 25,

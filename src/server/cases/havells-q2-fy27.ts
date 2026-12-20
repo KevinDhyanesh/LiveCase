@@ -11,6 +11,8 @@ export const havellsQ2Fy27: CaseSeed = {
   title: "Havells: a 35% growth quarter that didn't feel like one",
   company: "Havells India",
   caseType: "Profitability",
+  difficulty: "Hard",
+  publishedOn: "2026-12-20",
   prompt:
     "Havells, the electrical goods maker (switches, cables, fans, Lloyd ACs), grew net revenue 34.6% year on year in Q2 FY27. Net profit grew only 11.1%. The CEO wants to know what is eating the growth, and whether it's a real problem.",
   timerMinutes: 25,

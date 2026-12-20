@@ -39,6 +39,11 @@ export const CaseSeedSchema = z.object({
   title: z.string().min(1),
   company: z.string().min(1),
   caseType: z.string().min(1),
+  // Public picker data. Easy = one clear driver and simple maths; Medium = two drivers or a mix effect;
+  // Hard = multi-layer P&L walk or strategy judgement with base effects.
+  difficulty: z.enum(["Easy", "Medium", "Hard"]).default("Medium"),
+  // Date the case went live (YYYY-MM-DD). Factory cases get it when published.
+  publishedOn: z.iso.date().optional(),
   prompt: z.string().min(1),
   timerMinutes: z.number().int().positive(),
   exhibits: z.array(ExhibitSchema).min(1),

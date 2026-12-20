@@ -25,6 +25,7 @@ const clone = (s: Session): Session => structuredClone(s);
 // In-memory repository: used by tests. Stores copies, so a test only sees what was saved.
 export function createMemoryRepository(): SessionRepository & { size(): number } {
   const rows = new Map<string, Session>();
+  const scoredAt = new Map<string, number>();
   return {
     size: () => rows.size,
     async create(userId, caseId, opening, checkpointIds) {
@@ -56,6 +57,18 @@ export function createMemoryRepository(): SessionRepository & { size(): number }
     async saveScorecard(session, card) {
       session.scorecard = card;
       rows.set(session.id, clone(session));
+      scoredAt.set(session.id, Date.now());
+    },
+    async listScoredForUser(userId) {
+      return [...rows.values()]
+        .filter((s) => s.userId === userId && s.scorecard)
+        .map((s) => ({
+          sessionId: s.id,
+          caseId: s.caseId,
+          scoredAt: scoredAt.get(s.id) ?? s.startedAt,
+          overall: s.scorecard!.overall,
+          skills: s.scorecard!.skills.map((k) => ({ id: k.id, score: k.score })),
+        }));
     },
     async listForUser(userId) {
       return [...rows.values()]

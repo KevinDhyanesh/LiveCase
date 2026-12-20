@@ -13,6 +13,8 @@ export const asianPaintsQ2Fy27: CaseSeed = {
   title: "Asian Paints: growth without profit",
   company: "Asian Paints",
   caseType: "Profitability",
+  difficulty: "Easy",
+  publishedOn: "2026-12-14",
   prompt:
     "Asian Paints grew standalone net sales 14.8% year on year in Q2 FY27 (July to September 2026), but PBDIT grew only 5.9%. The CEO wants to know why profitability is lagging growth, and what to do about it. How would you approach this?",
   timerMinutes: 25,

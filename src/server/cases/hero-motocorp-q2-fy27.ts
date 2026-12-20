@@ -11,6 +11,8 @@ export const heroMotocorpQ2Fy27: CaseSeed = {
   title: "Hero MotoCorp: where does the next leg of growth come from?",
   company: "Hero MotoCorp",
   caseType: "Market strategy",
+  difficulty: "Easy",
+  publishedOn: "2026-12-20",
   prompt:
     "Hero MotoCorp, India's biggest two-wheeler maker, grew revenue 21% year on year in Q2 FY27. The CEO asks: where should Hero look for the next leg of growth over the next three years, and what does that mean for margins?",
   timerMinutes: 25,

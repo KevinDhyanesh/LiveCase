@@ -1,7 +1,9 @@
 ﻿import { beforeEach, describe, expect, it } from "vitest";
 import {
+  getProgress,
   getScorecard,
   getSessionState,
+  listPickerCases,
   listHistory,
   postMessage,
   startSession,
@@ -269,6 +271,55 @@ describe.each(listCases().map((c) => [c.id, c] as const))("full playthrough of %
     const body = await last.json();
     expect(body.stage).toBe("done");
     expect(body.reveal.rootCause).toBe(c.rootCause);
+  });
+});
+
+describe("listPickerCases", () => {
+  it("lists all cases with picker fields only (no prompt, exhibits or answers)", async () => {
+    const cases = await listPickerCases(ctx());
+    expect(cases).toHaveLength(listCases().length);
+    expect(Object.keys(cases[0]).sort()).toEqual(["caseType", "company", "difficulty", "id", "publishedOn", "title"]);
+    for (const c of listCases()) expectNoPrivate(JSON.stringify(cases), c);
+  });
+});
+
+describe("getProgress", () => {
+  const card = JSON.stringify({
+    skills: [
+      { id: "structure", score: 4, quotes: [], feedback: "a" },
+      { id: "hypothesis", score: 2, quotes: [], feedback: "b" },
+      { id: "chartReading", score: 3, quotes: [], feedback: "c" },
+      { id: "synthesis", score: 4, quotes: [], feedback: "d" },
+    ],
+  });
+
+  it("401s when signed out", async () => {
+    expect((await getProgress(ctx(createFakeProvider([]), null))).status).toBe(401);
+  });
+
+  it("shows an empty history and a first drill for a new user", async () => {
+    const body = await (await getProgress(ctx())).json();
+    expect(body.history).toEqual([]);
+    expect(body.weakestSkill).toBeNull();
+    expect(body.nextDrill.case.difficulty).toBe("Easy");
+  });
+
+  it("reports scored cases, the weakest skill and a next drill the user hasn't played", async () => {
+    const { sessionId } = await start();
+    await update(sessionId, (s) => (s.stage = "done"));
+    await getScorecard(sessionId, ctx(createFakeProvider([card])));
+    const body = await (await getProgress(ctx())).json();
+    expect(body.history).toHaveLength(1);
+    expect(body.history[0].caseTitle).toBe(seed.title);
+    expect(body.weakestSkill.id).toBe("maths"); // never attempted -> 1
+    expect(body.nextDrill.caseId).not.toBe(seed.id);
+  });
+
+  it("only counts the signed-in user's scores", async () => {
+    const { sessionId } = await start(ctx(createFakeProvider([]), "user-2"));
+    await update(sessionId, (s) => (s.stage = "done"));
+    await getScorecard(sessionId, ctx(createFakeProvider([card]), "user-2"));
+    expect((await (await getProgress(ctx())).json()).history).toEqual([]);
   });
 });
 
