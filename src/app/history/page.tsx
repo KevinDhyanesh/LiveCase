@@ -23,6 +23,7 @@ export default async function HistoryPage() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <header className="flex items-center justify-between">
         <Link href="/" className="font-mono text-sm font-semibold">LiveCase</Link>
+        <Link href="/progress" className="ml-auto mr-5 text-sm text-muted-foreground hover:text-foreground">Progress</Link>
         <form action={signOut} className="flex items-center gap-3 text-sm text-muted-foreground">
           <span>{user.email}</span>
           <Button type="submit" size="sm" variant="outline">Sign out</Button>
