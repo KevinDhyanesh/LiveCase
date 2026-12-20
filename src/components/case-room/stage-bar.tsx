@@ -33,8 +33,8 @@ export function StageBar({ stage }: { stage: Stage }) {
                 state === "todo" && "text-muted-foreground"
               )}
             >
-              <span className="num">{state === "done" ? "✓" : i + 1}</span>
-              <span className={cn(state !== "current" && "hidden sm:inline")}>{step.label}</span>
+              <span className="num" aria-hidden>{state === "done" ? "✓" : i + 1}</span>
+              <span className={cn(state !== "current" && "sr-only sm:not-sr-only")}>{step.label}{state === "done" ? <span className="sr-only"> (done)</span> : null}</span>
             </span>
           </li>
         );

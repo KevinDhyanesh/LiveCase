@@ -41,9 +41,10 @@ function useCountUp(target: number, ms = 900) {
 function Overall({ value }: { value: number }) {
   const shown = useCountUp(value);
   return (
-    <p className="leading-none" aria-label={`Overall ${value.toFixed(1)} out of 5`}>
-      <span className="num text-5xl font-semibold text-ember">{shown.toFixed(1)}</span>
-      <span className="num text-lg text-muted-foreground"> / 5</span>
+    <p className="leading-none">
+      <span className="sr-only">Overall {value.toFixed(1)} out of 5</span>
+      <span aria-hidden className="num text-5xl font-semibold text-ember">{shown.toFixed(1)}</span>
+      <span aria-hidden className="num text-lg text-muted-foreground"> / 5</span>
     </p>
   );
 }

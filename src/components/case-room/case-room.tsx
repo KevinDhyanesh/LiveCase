@@ -217,9 +217,10 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
               </div>
             ))}
             {sending && (
-              <div className="pop-in flex w-fit items-center gap-1.5 rounded-2xl rounded-tl-md bg-muted px-4 py-3" aria-label="Interviewer is thinking">
+              <div className="pop-in flex w-fit items-center gap-1.5 rounded-2xl rounded-tl-md bg-muted px-4 py-3" role="status">
+                <span className="sr-only">Interviewer is thinking</span>
                 {[0, 1, 2].map((d) => (
-                  <span key={d} className="typing-dot size-1.5 rounded-full bg-ember" style={{ animationDelay: `${d * 160}ms` }} />
+                  <span key={d} aria-hidden className="typing-dot size-1.5 rounded-full bg-ember" style={{ animationDelay: `${d * 160}ms` }} />
                 ))}
               </div>
             )}
