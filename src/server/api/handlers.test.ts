@@ -3,6 +3,7 @@ import {
   getProgress,
   getScorecard,
   getSessionState,
+  getShareCard,
   listPickerCases,
   listHistory,
   postMessage,
@@ -280,6 +281,38 @@ describe("listPickerCases", () => {
     expect(cases).toHaveLength(listCases().length);
     expect(Object.keys(cases[0]).sort()).toEqual(["caseType", "company", "difficulty", "id", "publishedOn", "title"]);
     for (const c of listCases()) expectNoPrivate(JSON.stringify(cases), c);
+  });
+});
+
+describe("getShareCard", () => {
+  const card = JSON.stringify({
+    skills: [
+      { id: "structure", score: 4, quotes: ["split costs into raw material"], feedback: "secret-ish feedback" },
+      { id: "hypothesis", score: 3, quotes: [], feedback: "b" },
+      { id: "chartReading", score: 3, quotes: [], feedback: "c" },
+      { id: "synthesis", score: 4, quotes: [], feedback: "d" },
+    ],
+  });
+
+  it("is only for the signed-in owner, and only after the scorecard exists", async () => {
+    const { sessionId } = await start();
+    expect(((await getShareCard(sessionId, ctx(createFakeProvider([]), null))) as Response).status).toBe(401);
+    expect(((await getShareCard(sessionId, ctx(createFakeProvider([]), "user-2"))) as Response).status).toBe(404);
+    expect(((await getShareCard(sessionId, ctx())) as Response).status).toBe(409);
+  });
+
+  it("returns only scores and the case name: no quotes, feedback or answer key", async () => {
+    const { sessionId } = await start();
+    await update(sessionId, (s) => (s.stage = "done"));
+    await getScorecard(sessionId, ctx(createFakeProvider([card])));
+    const share = await getShareCard(sessionId, ctx());
+    expect(share).not.toBeInstanceOf(Response);
+    const text = JSON.stringify(share);
+    expect(text).toContain(seed.title);
+    expect(text).not.toContain("secret-ish feedback");
+    expect(text).not.toContain("split costs");
+    expectNoPrivate(text, seed);
+    expect((share as { skills: unknown[] }).skills).toHaveLength(5);
   });
 });
 

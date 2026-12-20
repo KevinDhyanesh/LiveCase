@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type { Scorecard } from "./types";
 
 type Result = { card: Scorecard } | { error: string };
@@ -17,7 +17,38 @@ async function fetchScorecard(sessionId: string): Promise<Result> {
   }
 }
 
-export function ScorecardCard({ sessionId }: { sessionId: string }) {
+/** Counts up to the target once (rests at the final value under reduced motion). */
+function useCountUp(target: number, ms = 900) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const id = requestAnimationFrame(() => setValue(target));
+      return () => cancelAnimationFrame(id);
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      setValue(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return value;
+}
+
+function Overall({ value }: { value: number }) {
+  const shown = useCountUp(value);
+  return (
+    <p className="leading-none" aria-label={`Overall ${value.toFixed(1)} out of 5`}>
+      <span className="num text-5xl font-semibold text-ember">{shown.toFixed(1)}</span>
+      <span className="num text-lg text-muted-foreground"> / 5</span>
+    </p>
+  );
+}
+
+export function ScorecardCard({ sessionId, caseTitle }: { sessionId: string; caseTitle?: string }) {
   const [result, setResult] = useState<Result | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -36,54 +67,68 @@ export function ScorecardCard({ sessionId }: { sessionId: string }) {
     setAttempt((n) => n + 1);
   };
 
-  if (!result) return <p className="text-sm text-muted-foreground">Writing your scorecard…</p>;
+  if (!result)
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <span className="typing-dot size-1.5 rounded-full bg-ember" /> Writing your scorecard…
+      </div>
+    );
   if ("error" in result)
     return (
-      <div role="alert" className="rounded-xl border border-border p-4 text-sm">
+      <div role="alert" className="rounded-2xl border border-border p-4 text-sm">
         <p className="text-destructive">{result.error}</p>
-        <Button className="mt-3" size="sm" variant="outline" onClick={retry}>Retry scorecard</Button>
+        <Button className="mt-3 min-h-11" variant="outline" onClick={retry}>Retry scorecard</Button>
       </div>
     );
 
   const { card } = result;
   return (
-    <section className="rounded-xl border border-border p-4 text-sm" aria-label="Scorecard">
-      <div className="flex items-baseline justify-between">
-        <h3 className="font-semibold">Scorecard</h3>
-        <p>
-          <span className="font-mono text-2xl font-bold text-accent-brand">{card.overall.toFixed(1)}</span>
-          <span className="font-mono text-muted-foreground"> / 5</span>
-        </p>
+    <section className="reveal rounded-2xl border border-border bg-background/40 p-5 text-sm" aria-label="Scorecard">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Scorecard</p>
+          <h3 className="font-display mt-1 text-3xl leading-none">{caseTitle ?? "Your result"}</h3>
+        </div>
+        <Overall value={card.overall} />
       </div>
 
-      <ul className="mt-4 space-y-4">
-        {card.skills.map((s) => (
+      <ul className="mt-6 space-y-5">
+        {card.skills.map((s, i) => (
           <li key={s.id}>
             <div className="flex items-center gap-3">
               <span className="w-28 shrink-0 font-medium">{s.label}</span>
-              <div className="flex gap-1" aria-hidden>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <span key={n} className={cn("h-1.5 w-6 rounded-full", n <= s.score ? "bg-accent-brand" : "bg-muted")} />
-                ))}
-              </div>
-              <span className="font-mono">{s.score}/5</span>
+              <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <span
+                  className="grow-x absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-rust to-ember"
+                  style={{ width: `${(s.score / 5) * 100}%`, "--d": i } as React.CSSProperties}
+                />
+              </span>
+              <span className="num w-9 text-right">{s.score}/5</span>
             </div>
             {s.quotes.map((q) => (
-              <p key={q} className="mt-1.5 border-l-2 border-border pl-3 italic text-muted-foreground">“{q}”</p>
+              <p key={q} className="mt-2 border-l-2 border-ember/50 pl-3 italic text-muted-foreground">“{q}”</p>
             ))}
-            <p className="mt-1.5">{s.feedback}</p>
+            <p className="mt-2 leading-relaxed">{s.feedback}</p>
           </li>
         ))}
       </ul>
 
-      <h4 className="mt-5 font-semibold">Sources</h4>
-      <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
+      <a
+        href={`/api/sessions/${sessionId}/share-image`}
+        download="livecase-scorecard.png"
+        className="btn-ember mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold"
+      >
+        <Download className="size-4" aria-hidden /> Download scorecard image
+      </a>
+
+      <h4 className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Sources</h4>
+      <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
         {card.sources.map((src) => (
           <li key={src.slide}>
-            <a href={src.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+            <a href={src.url} target="_blank" rel="noreferrer" className="link-draw hover:text-foreground">
               {src.doc}
             </a>
-            , slide <span className="font-mono">{src.slide}</span> (PDF page <span className="font-mono">{src.pdfPage}</span>)
+            , slide <span className="num">{src.slide}</span> (PDF page <span className="num">{src.pdfPage}</span>)
           </li>
         ))}
       </ul>

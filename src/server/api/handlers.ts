@@ -157,6 +157,30 @@ export async function getScorecard(sessionId: string, ctx: Ctx): Promise<Respons
   }
 }
 
+export type ShareCard = {
+  caseTitle: string;
+  company: string;
+  overall: number;
+  skills: { label: string; score: number }[];
+};
+
+/**
+ * What the shareable scorecard image shows: scores and the case name only. No quotes, feedback or answers,
+ * so the image is safe to post. Only the owner can make it.
+ */
+export async function getShareCard(sessionId: string, ctx: Ctx): Promise<ShareCard | Response> {
+  const loaded = await loadOwned(ctx, sessionId);
+  if (loaded instanceof Response) return loaded;
+  const { session, seed } = loaded;
+  if (!session.scorecard) return error(409, "Finish the case and open your scorecard first.");
+  return {
+    caseTitle: seed.title,
+    company: seed.company,
+    overall: session.scorecard.overall,
+    skills: session.scorecard.skills.map((s) => ({ label: s.label, score: s.score })),
+  };
+}
+
 /** Public picker data for every playable case (no prompts, exhibits or answers). */
 export async function listPickerCases(ctx: Pick<Ctx, "cases">): Promise<PickerCase[]> {
   return (await ctx.cases.list()).map(toPickerCase);

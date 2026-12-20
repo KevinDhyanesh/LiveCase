@@ -1,17 +1,25 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-// Main text font
+// Body text
 const geistSans = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
-// Monospace font, used for numbers
+// Numbers
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Display: free look-alike for Effloresce (used when Effloresce isn't installed; see globals.css)
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -20,14 +28,27 @@ export const metadata: Metadata = {
     "Practise consulting case interviews on the latest public numbers of real Indian companies, with an AI interviewer that pushes back.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#1a120d",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // "dark" turns on the dark colour theme for the whole app
+    // "dark" turns on the Effloresce colour theme for the whole app
     <html
       lang="en"
-      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${instrument.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-md bg-ember px-3 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

@@ -4,13 +4,37 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Theme: EFFLORESCE
+  Display: Effloresce where the visitor has it installed (it needs a paid web licence to be served),
+  otherwise Instrument Serif, a free look-alike: tall, narrow, high-contrast. Body: Geist. Numbers: Geist Mono.
+  Palette: warm ember-dark ground, cream ink, an orange accent family (ember, amber, rust). No violet.
+*/
+@font-face {
+  font-family: "Effloresce";
+  src: local("Effloresce"), local("Effloresce Regular");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Effloresce";
+  font-style: italic;
+  src: local("Effloresce Italic");
+  font-display: swap;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-display: "Effloresce", var(--font-instrument), Georgia, serif;
+  --font-heading: var(--font-display);
   --color-accent-brand: var(--accent-brand);
+  --color-ember: var(--ember);
+  --color-amber: var(--amber);
+  --color-rust: var(--rust);
+  --color-surface: var(--surface);
+  --color-success: var(--success);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,87 +71,208 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
+/* The app is dark-only; :root mirrors .dark so nothing flashes before the class applies. */
+:root,
 .dark {
-  /* LiveCase brand accent: saffron */
-  --accent-brand: oklch(0.8 0.16 70);
-  --background: oklch(0.13 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --radius: 0.75rem;
+
+  /* Effloresce palette */
+  --ember: oklch(0.72 0.19 47); /* primary orange, #ff7a1f-ish */
+  --amber: oklch(0.82 0.15 70); /* light accent for highlights */
+  --rust: oklch(0.55 0.16 38); /* deep orange for pressed states and bars */
+  --accent-brand: var(--ember);
+  --success: oklch(0.78 0.14 150);
+
+  --background: oklch(0.155 0.012 50); /* warm near-black */
+  --surface: oklch(0.19 0.014 50);
+  --foreground: oklch(0.95 0.02 75); /* cream ink */
+  --card: oklch(0.2 0.015 50);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.22 0.016 50);
+  --popover-foreground: var(--foreground);
+  --primary: var(--ember);
+  --primary-foreground: oklch(0.17 0.02 45);
+  --secondary: oklch(0.26 0.018 50);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.26 0.016 50);
+  --muted-foreground: oklch(0.74 0.025 70); /* 4.5:1+ on the ground */
+  --accent: oklch(0.27 0.03 50);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.7 0.19 25);
+  --border: oklch(0.95 0.02 75 / 11%);
+  --input: oklch(0.95 0.02 75 / 16%);
+  --ring: var(--ember);
+  --chart-1: var(--ember);
+  --chart-2: var(--amber);
+  --chart-3: var(--rust);
+  --chart-4: oklch(0.65 0.05 70);
+  --chart-5: oklch(0.45 0.03 60);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--ember);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ember);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* a faint ember glow from the top, flat everywhere else */
+    background-image: radial-gradient(120% 60% at 50% -10%, oklch(0.72 0.19 47 / 0.09), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: oklch(0.72 0.19 47 / 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Motion ---------- */
+@keyframes lc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lc-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+@keyframes lc-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lc-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  /* Page entrance, once on load. Stagger with style="--d: 2". */
+  .enter {
+    animation: lc-rise 0.7s var(--ease-out-soft) both;
+    animation-delay: calc(var(--d, 0) * 90ms);
+  }
+  /* New chat messages and unlocked items */
+  .pop-in {
+    animation: lc-pop 0.35s var(--ease-out-soft) both;
+  }
+  .reveal {
+    animation: lc-reveal 0.6s var(--ease-out-soft) both;
+  }
+  /* Score bars fill from the left */
+  .grow-x {
+    transform-origin: left;
+    animation: lc-grow 0.9s var(--ease-out-soft) both;
+    animation-delay: calc(var(--d, 0) * 80ms);
+  }
+  .typing-dot {
+    animation: lc-pulse 1.2s ease-in-out infinite;
+  }
+  /* Linked cards lift 2px; their border warms */
+  .lift {
+    transition:
+      transform 0.25s var(--ease-out-soft),
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    border-color: oklch(0.72 0.19 47 / 0.55);
+    box-shadow: 0 12px 30px -18px oklch(0.72 0.19 47 / 0.6);
+  }
+  /* Text links: underline draws in */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s var(--ease-out-soft);
+  }
+  .link-draw:hover {
+    background-size: 100% 1px;
+  }
+  /* Primary call to action: steps up on hover, presses on click */
+  .btn-ember {
+    background: var(--ember);
+    color: var(--primary-foreground);
+    transition:
+      transform 0.2s var(--ease-out-soft),
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .btn-ember:hover {
+    transform: translateY(-1px);
+    background: oklch(0.76 0.18 52);
+    box-shadow: 0 10px 24px -12px oklch(0.72 0.19 47 / 0.8);
+  }
+  .btn-ember:active {
+    transform: translateY(1px);
+    background: var(--rust);
+  }
+  .num {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
