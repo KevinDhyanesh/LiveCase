@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listCases } from "./index";
 import { validateDraft } from "@/server/factory/checks";
+import { extractNumbers } from "@/server/engine/maths";
 
 // Every hand-built case must pass the same checks as a factory case: each exhibit number appears in
 // the transcribed official source, each exhibit page has a [page N] marker, and checkpoints are consistent.
@@ -27,6 +28,15 @@ describe.each(listCases().map((c) => [c.id, c] as const))("case %s", (id, seed) 
     expect(seed.exhibits.length).toBeLessThanOrEqual(4);
     expect(seed.checkpoints).toHaveLength(2);
     expect(seed.rubric).toHaveLength(5);
+  });
+
+  it("has no exhibit number that would count as a checkpoint answer", () => {
+    // The leak guard blocks interviewer replies containing a number within tolerance of an open answer,
+    // so an exhibit number in that range would stop the interviewer from quoting its own data.
+    const numbers = seed.exhibits.flatMap((e) => [...e.rows.flat().map(String), e.note ?? ""]).flatMap((t) => extractNumbers(t).map((n) => n.value));
+    for (const cp of seed.checkpoints) {
+      expect(numbers.filter((n) => Math.abs(Math.abs(n) - cp.answer) <= cp.tolerance), cp.id).toEqual([]);
+    }
   });
 
   it("never states a checkpoint answer in the opening prompt", () => {

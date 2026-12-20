@@ -93,7 +93,7 @@ export const trentQ2Fy27: CaseSeed = {
       unit: "%",
       exhibitIds: ["five-year-trend"],
       answer: 11.6,
-      tolerance: 0.5,
+      tolerance: 0.3,
       workedAnswer: "669 / 5,788 = 11.6%, up from 497 / 4,724 = 10.5% a year earlier: the core business got more profitable.",
     },
   ],

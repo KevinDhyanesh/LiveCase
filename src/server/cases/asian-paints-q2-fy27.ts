@@ -94,7 +94,7 @@ export const asianPaintsQ2Fy27: CaseSeed = {
         ["Q2 FY27", "6.4%"],
       ],
       unit: "% year on year",
-      note: "Q2 FY27 decorative revenue grew 14.5%, driven by 6.4% volume growth and aided by pricing actions (slide 17).",
+      note: "Q2 FY27 decorative revenue grew 14.5%, driven by 6.4% volume growth and aided by pricing actions (stated on PDF page 18).",
       source: { doc: DOC, url: URL, slide: 14, pdfPage: 15 },
     },
   ],

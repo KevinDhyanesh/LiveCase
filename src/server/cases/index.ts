@@ -4,10 +4,11 @@ import { asianPaintsQ2Fy27 } from "./asian-paints-q2-fy27";
 import { indigoQ2Fy27 } from "./indigo-q2-fy27";
 import { piIndustriesQ2Fy27 } from "./pi-industries-q2-fy27";
 import { trentQ2Fy27 } from "./trent-q2-fy27";
+import { tataConsumerQ2Fy27 } from "./tata-consumer-q2-fy27";
 
 // Validate every seed once at load, so a typo fails loudly instead of mid-case.
 const cases: Record<string, CaseSeed> = Object.fromEntries(
-  [asianPaintsQ2Fy27, indigoQ2Fy27, piIndustriesQ2Fy27, trentQ2Fy27].map((c) => {
+  [asianPaintsQ2Fy27, indigoQ2Fy27, piIndustriesQ2Fy27, trentQ2Fy27, tataConsumerQ2Fy27].map((c) => {
     const parsed = CaseSeedSchema.parse(c);
     return [parsed.id, parsed];
   })
