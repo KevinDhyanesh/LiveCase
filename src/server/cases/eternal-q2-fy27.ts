@@ -81,7 +81,7 @@ export const eternalQ2Fy27: CaseSeed = {
     },
   ],
   rootCause:
-    "Eternal is now mainly a quick commerce company. Blinkit is about 59% of consumer order value, growing 79% against food delivery's 21%, and it has turned EBITDA positive (₹184 crore, a ₹340 crore swing) though at a thin 0.9% of NOV. Food delivery is the profit engine (₹627 crore, 5.5% of NOV) but a slowing one. Headline revenue growth (76%) overstates things because of Blinkit's switch to an own-inventory model; like-for-like growth is 58%. So the next rupee should go to quick commerce margin and scale (density, private labels, ads), while food delivery is run for steady profit and going-out is kept on a short leash.",
+    "Eternal is now mainly a quick commerce company. Blinkit is about 59% of consumer order value, growing 79% against food delivery's 21%, and it has turned EBITDA positive (₹184 crore, a ₹340 crore swing) though at a thin 0.9% of NOV. Food delivery is the profit engine (₹627 crore, 5.5% of NOV) but grows far more slowly than quick commerce. Headline revenue growth (76%) overstates things because of Blinkit's switch to an own-inventory model; like-for-like growth is 58%. So the next rupee should go to quick commerce margin and scale (density, private labels, ads), while food delivery is run for steady profit and going-out is kept on a short leash.",
   rootCauseLeakPhrases: [
     "mainly a quick commerce company",
     "next rupee should go",

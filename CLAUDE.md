@@ -54,7 +54,7 @@ affiliated with any consulting firm."
 - [x] Phase 1: one hand-built case, playable end to end in the case room (Batch 2: Asian Paints Q2 FY27)   <- needs a real-key playtest
 - [x] Phase 2: scorecard + Supabase auth + saved sessions (Batch 3)   <- needs KEV's real sign-up test
 - [ ] Phase 2: scorecard + Supabase auth + saved sessions (MVP)
-- [ ] Phase 3: case factory + 10 cases
+- [x] Phase 3: case factory (Batch 4) + 10 cases (Batch 5: hand-built from official Q2 FY27 filings; each keeps its transcription in src/server/cases/sources and must pass the factory checks in all-cases.test.ts)
 - [ ] Phase 4: picker, dashboard, polish, shareable scorecard image
 
 ## Working rules

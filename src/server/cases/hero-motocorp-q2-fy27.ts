@@ -12,7 +12,7 @@ export const heroMotocorpQ2Fy27: CaseSeed = {
   company: "Hero MotoCorp",
   caseType: "Market strategy",
   prompt:
-    "Hero MotoCorp, India's biggest two-wheeler maker, grew revenue 21% year on year in Q2 FY27. It already dominates entry-level motorcycles. The CEO asks: where should Hero look for the next leg of growth over the next three years, and what does that mean for margins?",
+    "Hero MotoCorp, India's biggest two-wheeler maker, grew revenue 21% year on year in Q2 FY27. The CEO asks: where should Hero look for the next leg of growth over the next three years, and what does that mean for margins?",
   timerMinutes: 25,
   exhibits: [
     {
@@ -39,7 +39,7 @@ export const heroMotocorpQ2Fy27: CaseSeed = {
         ["Deluxe 125cc motorcycles", "17.7%"],
         ["Premium motorcycles", "1.9%"],
         ["Scooters", "7.1%"],
-        ["Electric two-wheelers (VIDA)", "11.0%"],
+        ["Electric two-wheelers", "11.0%"],
         ["Exports", "6.0%"],
         ["Parts revenue, H1 FY27", "₹3,630 crore"],
       ],
@@ -116,5 +116,5 @@ export const heroMotocorpQ2Fy27: CaseSeed = {
     "Synthesis: answer first (scooters and EV next, premium as a longer bet), with margin safeguards and next steps.",
   ],
   modelAnswer:
-    "Hero's next leg of growth has to come from outside its core. It already has 85% of 100cc motorcycles, and motorcycle volumes grew only 6.5%. Scooters and EVs are where growth is happening: scooter dispatches grew 47% and supplied about 44% of the extra units despite being only 13% of volume, and Hero's shares there are still small (7.1% of scooters, 11% of EVs), so there is a lot of room. Premium motorcycles (1.9% share) are a second, longer-term bet that needs brand and product investment. But EBITDA grew only 8% against 21% revenue growth because of commodity costs, so growth must come with margin discipline. Recommendation: put the most investment into scooters and VIDA EVs (range, dealers, financing), build premium selectively through partnerships, keep pricing and cost savings ahead of commodity inflation, and grow the high-margin parts business (₹3,630 crore in H1) alongside.",
+    "Hero's next leg of growth has to come from outside its core. It already has 85% of 100cc motorcycles, and motorcycle volumes grew only 6.5%. Scooters and EVs are where growth is happening: scooter dispatches grew 47% and supplied about 44% of the extra units despite being only 13% of volume, and Hero's shares there are still small (7.1% of scooters, 11% of EVs), so there is a lot of room. Premium motorcycles (1.9% share) are a second, longer-term bet that needs brand and product investment. But EBITDA grew only 8% against 21% revenue growth because of commodity costs, so growth must come with margin discipline. Recommendation: put the most investment into scooters and electric scooters (range, dealers, financing), build premium selectively through partnerships, keep pricing and cost savings ahead of commodity inflation, and keep growing the parts business (₹3,630 crore of revenue in H1) alongside.",
 };

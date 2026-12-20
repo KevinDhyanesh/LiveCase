@@ -12,7 +12,7 @@ export const jubilantFoodworksQ2Fy27: CaseSeed = {
   company: "Jubilant FoodWorks (Domino's India)",
   caseType: "Growth strategy",
   prompt:
-    "Jubilant FoodWorks runs Domino's in India. Over the past year it grew the Domino's India store network from 2,321 to 2,601 stores, yet Domino's India revenue grew only 9.2% in Q2 FY27. The CEO asks: is our growth coming from the right place, and should we keep opening stores at this pace?",
+    "Jubilant FoodWorks runs Domino's in India. Domino's India revenue grew 9.2% year on year in Q2 FY27 while the company kept opening stores. The CEO asks: is our growth coming from the right place, and should we keep opening stores at this pace?",
   timerMinutes: 25,
   exhibits: [
     {
@@ -79,18 +79,19 @@ export const jubilantFoodworksQ2Fy27: CaseSeed = {
       unit: "%",
       exhibitIds: ["dominos-india-kpis"],
       answer: 2.6,
-      tolerance: 0.08,
+      // 0.09, not wider: the exhibits show a 2.5% like-for-like figure, which must not count as this answer.
+      tolerance: 0.09,
       workedAnswer:
         "16,416 / 2,321 = ₹7.07 million per store a year ago vs 17,922 / 2,601 = ₹6.89 million now: about 2.6% lower per store.",
     },
   ],
   rootCause:
-    "Growth is coming mostly from new stores, not from existing ones. The store count grew 12.1% but revenue only 9.2%, so revenue per store fell about 2.6%. Mature stores are recovering (like-for-like growth 0.2% to 2.5% to 4.1%), so the drag is the new stores: many are in new, smaller cities (47 new cities this quarter) and ramp up slowly, and some likely share demand with nearby stores. Dine-in and takeaway is still the weak channel; delivery (75.8% of revenue) is growing. So keep expanding but more selectively, judged on new-store payback, and push the dine-in/takeaway turnaround that lifts existing stores.",
+    "Growth is coming mostly from new stores, not from existing ones. The store count grew 12.1% but revenue only 9.2%, so revenue per store fell about 2.6%. Mature stores are recovering (like-for-like growth 0.2% to 2.5% to 4.1%), so the drag is most plausibly the newer stores: the network keeps entering new cities (47 this quarter), new stores typically ramp up slowly, and some may share demand with nearby stores (the source does not break this down, so these are hypotheses to test). Dine-in and takeaway is still the weak channel; delivery (75.8% of revenue) is growing. So keep expanding but more selectively, judged on new-store payback, and push the dine-in/takeaway turnaround that lifts existing stores.",
   rootCauseLeakPhrases: [
     "mostly from new stores, not from existing",
     "revenue per store fell",
-    "ramp up slowly",
-    "share demand with nearby stores",
+    "new stores typically ramp up slowly",
+    "may share demand with nearby stores",
   ],
   idealStructure: [
     "Revenue growth = store count growth + growth per store (like-for-like in mature stores, ramp-up of new stores).",
@@ -106,5 +107,5 @@ export const jubilantFoodworksQ2Fy27: CaseSeed = {
     "Synthesis: answer first (growth is store-led and dilutive per store), then expand selectively plus fix dine-in/takeaway.",
   ],
   modelAnswer:
-    "Domino's India's growth is coming from opening stores, not from selling more per store. Stores grew 12.1% but revenue only 9.2%, so revenue per store fell about 2.6%. Existing mature stores are actually improving (like-for-like growth up from 0.2% to 4.1% over three quarters), so the drag is new stores, many in new and smaller cities (47 added this quarter), which take time to ramp up and may take some orders from nearby stores. Recommendation: keep opening stores but gate them on payback and city-level revenue per store, slow openings in dense clusters, and double down on the dine-in and takeaway turnaround (store upgrades, the ₹119 value meal), since delivery is already 76% of sales and the in-store channel is where existing stores can grow.",
+    "Domino's India's growth is coming from opening stores, not from selling more per store. Stores grew 12.1% but revenue only 9.2%, so revenue per store fell about 2.6%. Existing mature stores are actually improving (like-for-like growth up from 0.2% to 4.1% over three quarters), so the drag is most plausibly newer stores, including those in the 47 new cities added this quarter, which typically take time to ramp up and may take some orders from nearby stores. I'd confirm this with revenue per store by store age and city. Recommendation: keep opening stores but gate them on payback and city-level revenue per store, slow openings in dense clusters, and double down on the dine-in and takeaway turnaround (store upgrades, the ₹119 value meal), since delivery is already 76% of sales and the in-store channel is where existing stores can grow.",
 };

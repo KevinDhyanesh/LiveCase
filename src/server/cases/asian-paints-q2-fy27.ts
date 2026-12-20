@@ -123,7 +123,7 @@ export const asianPaintsQ2Fy27: CaseSeed = {
     },
   ],
   rootCause:
-    "Gross margin fell 339 bps (43.7% to 40.3%) because higher-cost inventory from steep raw material inflation in Q1 FY27 flowed through in Q2, and price increases passed on only part of it. Volume was healthy (+6.4%), so this is a cost pass-through problem, not a demand problem. Cost optimisation partly offset it, so PBDIT margin fell only 144 bps.",
+    "Gross margin fell 339 bps (43.7% to 40.3%) because higher-cost inventory from steep raw material inflation in Q1 FY27 flowed through in Q2, and calibrated price increases (about 12%) offset only part of it. Volume was healthy (+6.4%), so this is a cost pass-through problem, not a demand problem. Cost optimisation partly offset it, so PBDIT margin fell only 144 bps.",
   rootCauseLeakPhrases: [
     "higher-cost inventory",
     "pass-through problem",
@@ -140,9 +140,9 @@ export const asianPaintsQ2Fy27: CaseSeed = {
     "Structure: profit = revenue − costs, MECE cost buckets, not a memorised generic framework.",
     "Hypothesis: names raw material inflation / pass-through lag early and tests it.",
     "Maths: PBDIT margin 17.1% and ≈ ₹286 crore gross profit lost.",
-    "Chart reading: spots the 43.8% → 40.3% gross margin drop and healthy volume.",
+    "Chart reading: spots the 43.7% → 40.3% year-on-year gross margin drop (and the sharp fall from 43.8% in Q1) with healthy volume.",
     "Synthesis: answer first, the 2-3 reasons, and concrete next steps (pricing, sourcing, formulation).",
   ],
   modelAnswer:
-    "Profitability is lagging because gross margin dropped 339 bps to 40.3%: steep raw material inflation in Q1 FY27 reached the P&L in Q2 through higher-cost inventory, and price hikes recovered only part of it. Demand is not the issue (decorative volume +6.4%, value +14.5%). Cost optimisation held PBDIT margin to a 144 bps fall (17.1% vs 18.5%). Recommendation: keep calibrated price increases going while watching volume, push sourcing and formulation efficiencies, and use backward integration (such as the new VAE plant, slide 13) to cut exposure to input-cost swings.",
+    "Profitability is lagging because gross margin dropped 339 bps to 40.3%: steep raw material inflation in Q1 FY27 reached the P&L in Q2 through higher-cost inventory, and calibrated price hikes (about 12%) offset only part of it. Demand is not the issue (decorative volume +6.4%, value +14.5%). Cost optimisation held PBDIT margin to a 144 bps fall (17.1% vs 18.5%). Recommendation: keep calibrated price increases going while watching volume, push sourcing and formulation efficiencies, and consider backward integration into key inputs to cut exposure to input-cost swings.",
 };

@@ -99,10 +99,10 @@ export const indigoQ2Fy27: CaseSeed = {
     },
   ],
   rootCause:
-    "Fuel: the aircraft fuel bill rose 67.2% (₹4,005 crore more) while capacity fell 1%, so fuel went from 27% to 38% of total costs. IndiGo pushed fares up hard (yield +34.3%), which grew revenue 25.9% but cost passengers (load factor down 2.2 points) and still didn't fully cover fuel. Non-fuel unit costs were almost flat (CASK ex fuel ₹3.71 to ₹3.77). The headline loss narrowed only because the forex loss halved; excluding forex, IndiGo swung from a small profit to a loss.",
+    "Mostly fuel: the aircraft fuel bill rose 67.2% (₹4,005 crore more) while capacity fell 1%, so fuel went from 27% to 38% of total costs. IndiGo pushed fares up hard (yield +34.3%), lifting revenue from operations by about ₹4,809 crore, but that gain was more than absorbed by the higher fuel bill plus about ₹1,661 crore of growth in other costs (non-fuel, non-forex costs +12.6%), and higher fares cost passengers (load factor down 2.2 points). The headline loss narrowed only because the forex loss halved; excluding forex, IndiGo swung from a small profit to a loss.",
   rootCauseLeakPhrases: [
     "fuel bill rose",
-    "fuel more than offset",
+    "more than absorbed by the higher fuel",
     "excluding forex, indigo swung",
     "forex loss halved",
   ],
@@ -116,9 +116,9 @@ export const indigoQ2Fy27: CaseSeed = {
     "Structure: revenue drivers (ASK, load factor, yield) vs cost buckets (fuel, non-fuel CASK, forex); not a generic framework.",
     "Hypothesis: suspects input costs (fuel) early because revenue is growing, and tests it.",
     "Maths: fuel share 38.1% of costs and ₹4,005 crore higher fuel bill.",
-    "Chart reading: spots flat CASK ex fuel, yield +34% with load factor down, and the forex effect on the headline loss.",
+    "Chart reading: spots CASK ex fuel nearly flat per seat-km (though non-fuel costs rose 12.6% in total), yield +34% with load factor down, and the forex effect on the headline loss.",
     "Synthesis: answer first (fuel, partly passed on through fares), then actions on fuel, pricing and capacity.",
   ],
   modelAnswer:
-    "IndiGo is losing money because fuel costs exploded: the fuel bill rose 67% (about ₹4,005 crore) on slightly less capacity, taking fuel to 38% of costs from 27%. Other unit costs barely moved. Fares rose sharply (yield +34%), which drove 26% revenue growth but lost some passengers (load factor −2.2 points) and still didn't fully cover fuel. The headline loss looks better only because forex losses fell; excluding forex, the business went from a small profit to a ₹724 crore loss. Next steps: extend fuel hedging and fuel-efficient fleet use, keep fares rising only where demand holds (protect load factor), trim low-yield capacity, and reduce dollar exposure behind the forex swings.",
+    "IndiGo is losing money because fuel costs exploded: the fuel bill rose 67% (about ₹4,005 crore) on slightly less capacity, taking fuel to 38% of costs from 27%. Fares rose sharply (yield +34%), adding about ₹4,809 crore of revenue, but higher fuel plus about ₹1,661 crore of growth in other costs (+12.6%) used up more than all of it, and higher fares lost some passengers (load factor −2.2 points). The headline loss looks better only because forex losses fell; excluding forex, the business went from a small profit to a ₹724 crore loss. Next steps: extend fuel hedging and fuel-efficient fleet use, keep fares rising only where demand holds (protect load factor), trim low-yield capacity, and reduce dollar exposure behind the forex swings.",
 };
