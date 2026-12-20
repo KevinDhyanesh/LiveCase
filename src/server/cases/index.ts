@@ -10,6 +10,10 @@ const cases: Record<string, CaseSeed> = Object.fromEntries(
   })
 );
 
+export function listCases(): CaseSeed[] {
+  return Object.values(cases);
+}
+
 export function getCase(id: string): CaseSeed | undefined {
   return Object.hasOwn(cases, id) ? cases[id] : undefined;
 }
