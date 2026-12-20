@@ -6,7 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 
-export type AuthState = { error?: string; message?: string };
+export type AuthState = { mode?: "signin" | "signup"; error?: string; message?: string };
 
 const Form = z.object({
   email: z.email("Enter a valid email address."),
@@ -57,9 +57,11 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   redirect(safeNext(parsed.data.next));
 }
 
-/** One form, two buttons: the pressed button's `intent` says which. */
+/** One form with two tabs: the hidden `intent` field says which. The result remembers its tab. */
 export async function authenticate(prev: AuthState, formData: FormData): Promise<AuthState> {
-  return formData.get("intent") === "signup" ? signUp(prev, formData) : signIn(prev, formData);
+  const mode = formData.get("intent") === "signup" ? "signup" : "signin";
+  const result = await (mode === "signup" ? signUp(prev, formData) : signIn(prev, formData));
+  return { ...result, mode };
 }
 
 export async function signOut() {
