@@ -55,7 +55,7 @@ affiliated with any consulting firm."
 - [x] Phase 2: scorecard + Supabase auth + saved sessions (Batch 3)   <- needs KEV's real sign-up test
 - [ ] Phase 2: scorecard + Supabase auth + saved sessions (MVP)
 - [x] Phase 3: case factory (Batch 4) + 10 cases (Batch 5: hand-built from official Q2 FY27 filings; each keeps its transcription in src/server/cases/sources and must pass the factory checks in all-cases.test.ts)
-- [ ] Phase 4: picker, dashboard, polish, shareable scorecard image
+- [ ] Phase 4: picker + dashboard done (Batch 6: /cases with filters, /progress with Recharts; progress maths in src/lib/progress.ts); polish + shareable scorecard image still to do
 
 ## Working rules
 - Secrets only in .env.local; never commit them

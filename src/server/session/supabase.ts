@@ -143,7 +143,8 @@ export function createSupabaseRepository(cases: CaseCatalog): SessionRepository 
         .from("scores")
         .select("session_id, overall, skills, created_at, case_sessions(case_id)")
         .eq("user_id", userId)
-        .order("created_at", { ascending: true })
+        // Newest 500, so "last 5" and the chart's latest points are never cut off.
+        .order("created_at", { ascending: false })
         .limit(500);
       if (error) fail("list scores", error);
       return (data ?? []).flatMap((r) => {
