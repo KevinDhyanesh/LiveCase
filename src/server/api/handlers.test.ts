@@ -13,7 +13,7 @@ import { SessionConflictError } from "@/server/session/types";
 import { createCodeCatalog } from "@/server/cases/catalog";
 import { createFakeProvider } from "@/server/ai/fake";
 import type { AiProvider } from "@/server/ai/types";
-import { getCase } from "@/server/cases";
+import { getCase, listCases } from "@/server/cases";
 import { expectNoPrivate } from "@/test/private";
 
 const seed = getCase("asian-paints-q2-fy27")!;
@@ -241,6 +241,34 @@ describe("getScorecard", () => {
     const again = await getScorecard(sessionId, ctx(provider));
     expect(again.status).toBe(200);
     expect(provider.calls).toHaveLength(1);
+  });
+});
+
+describe.each(listCases().map((c) => [c.id, c] as const))("full playthrough of %s", (_id, c) => {
+  it("reaches the end by solving both maths checks, never leaking the answer key before then", async () => {
+    const res = await startSession({ caseId: c.id }, ctx());
+    expect(res.status).toBe(201);
+    const { sessionId } = (await res.json()) as { sessionId: string };
+    const fmt = (cp: (typeof c.checkpoints)[number]) => (cp.unit === "%" ? `${cp.answer}%` : `₹${cp.answer} crore`);
+    const script: [string, string][] = [
+      ["What exactly is the objective here, and over what time period?", ai("Clear.", { stageGoalMet: true })],
+      ["I'd split this into revenue drivers and cost drivers, then check one-offs and segment mix before concluding.", ai("Sharing data.", { requestedExhibits: c.exhibits.map((e) => e.id), stageGoalMet: true })],
+      [fmt(c.checkpoints[0]), ai("Correct.")],
+      [fmt(c.checkpoints[1]), ai("Correct.")],
+    ];
+    for (const [text, reply] of script) {
+      const turn = await postMessage(sessionId, { text }, ctx(createFakeProvider([reply])));
+      expect(turn.status).toBe(200);
+      expectNoPrivate(await turn.text(), c);
+    }
+    const last = await postMessage(
+      sessionId,
+      { text: "My answer: the main driver is clear from the exhibits, and I'd act on pricing, costs and mix as the next steps." },
+      ctx(createFakeProvider([ai("Fair.", { stageGoalMet: true })]))
+    );
+    const body = await last.json();
+    expect(body.stage).toBe("done");
+    expect(body.reveal.rootCause).toBe(c.rootCause);
   });
 });
 

@@ -32,7 +32,7 @@ export default async function HistoryPage() {
       <div className="mt-10 flex items-end justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Your cases</h1>
         <Link
-          href="/case/asian-paints-q2-fy27"
+          href="/cases"
           className={cn(buttonVariants(), "bg-accent-brand font-semibold text-black hover:bg-accent-brand/85")}
         >
           New case
