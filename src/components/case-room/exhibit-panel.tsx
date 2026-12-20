@@ -62,7 +62,7 @@ export function ExhibitPanel({ exhibits, totalCount }: { exhibits: PublicExhibit
                 <thead>
                   <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     {active.columns.map((c, i) => (
-                      <th key={c} scope="col" className={cn("py-2 font-medium", i > 0 && "text-right")}>{c}</th>
+                      <th key={c} scope="col" className={cn("py-2 font-medium", i > 0 && "pl-4 text-right")}>{c}</th>
                     ))}
                   </tr>
                 </thead>
@@ -70,7 +70,7 @@ export function ExhibitPanel({ exhibits, totalCount }: { exhibits: PublicExhibit
                   {active.rows.map((row, r) => (
                     <tr key={r} className="border-b border-border/50 transition-colors hover:bg-accent/50">
                       {row.map((cell, i) => (
-                        <td key={i} className={cn("py-2.5", i > 0 ? "num text-right" : "pr-3")}>
+                        <td key={i} className={cn("py-2.5", i > 0 ? "num whitespace-nowrap pl-4 text-right" : "pr-3")}>
                           {fmt(cell)}
                         </td>
                       ))}

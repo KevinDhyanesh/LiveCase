@@ -36,7 +36,7 @@ export function NewDraftForm() {
   }
 
   return (
-    <form action={submit} className="mt-8 space-y-4 rounded-xl border border-border p-5">
+    <form action={submit} className="mt-8 space-y-4 rounded-2xl border border-border bg-card p-6">
       <h2 className="font-semibold">New case from a report</h2>
       <label className="block text-sm">
         <span className="mb-1.5 block font-medium">Document name</span>
@@ -60,7 +60,7 @@ export function NewDraftForm() {
         </span>
       </label>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" disabled={busy} className="bg-accent-brand font-semibold text-black hover:bg-accent-brand/85">
+      <Button type="submit" disabled={busy} className="btn-ember min-h-11 rounded-full px-6 font-semibold">
         {busy ? "Drafting… (up to a minute)" : "Draft the case"}
       </Button>
     </form>

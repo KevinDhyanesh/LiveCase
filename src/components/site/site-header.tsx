@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/cases", label: "Cases" },
   { href: "/progress", label: "Progress" },
-  { href: "/history", label: "Your cases" },
+  { href: "/history", label: "History" },
 ];
 
 export function Wordmark({ className }: { className?: string }) {
@@ -31,7 +31,7 @@ export function SiteHeader({ active, right }: { active?: string; right?: React.R
               href={l.href}
               aria-current={active === l.href ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-foreground",
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 transition-colors sm:px-3 hover:text-foreground",
                 active === l.href ? "text-foreground" : "text-muted-foreground"
               )}
             >

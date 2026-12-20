@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteFooter, SiteHeader } from "@/components/site/site-header";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { listDrafts } from "@/server/factory/handlers";
@@ -17,14 +18,10 @@ export default async function FactoryPage() {
   const { drafts = [] } = (await res.json()) as { drafts?: DraftSummary[] };
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
-      <header className="flex items-center gap-4">
-        <Link href="/" className="font-mono text-sm font-semibold">LiveCase</Link>
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs">Admin</span>
-        <Link href="/history" className="ml-auto text-sm text-muted-foreground hover:text-foreground">Your cases</Link>
-      </header>
-
-      <h1 className="mt-10 text-3xl font-bold tracking-tight">Case factory</h1>
+    <div className="flex min-h-screen flex-col">
+    <SiteHeader right={<span className="rounded-full border border-ember/50 px-2.5 py-0.5 text-xs text-ember">Admin</span>} />
+    <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-8">
+      <h1 className="enter text-5xl leading-none sm:text-6xl">Case <em className="text-ember">factory</em></h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         Paste text from a company&apos;s results report. The AI drafts a case, the server checks that every exhibit
         number is in your text, and you publish it when it&apos;s clean.
@@ -32,11 +29,11 @@ export default async function FactoryPage() {
 
       <NewDraftForm />
 
-      <h2 className="mt-12 text-lg font-semibold">Drafts</h2>
+      <h2 className="mt-14 text-3xl">Drafts</h2>
       {drafts.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">No drafts yet.</p>
       ) : (
-        <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
+        <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-card">
           {drafts.map((d) => (
             <li key={d.id}>
               <Link href={`/admin/factory/${d.id}`} className="flex items-center gap-4 px-4 py-3 text-sm hover:bg-muted/40">
@@ -53,5 +50,7 @@ export default async function FactoryPage() {
         </ul>
       )}
     </main>
+    <SiteFooter />
+    </div>
   );
 }

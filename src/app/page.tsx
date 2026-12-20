@@ -73,13 +73,22 @@ export default function Home() {
                   <p className="text-[10px] font-medium uppercase tracking-wider text-ember">Exhibit unlocked</p>
                   <p className="mt-1 text-sm font-semibold">{ex.title}</p>
                   <table className="mt-2 w-full text-xs">
+                    <thead>
+                      <tr className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {ex.columns.map((c, i) => (
+                          <th key={c} scope="col" className={i === 0 ? "py-1 text-left font-medium" : "whitespace-nowrap py-1 pl-3 text-right font-medium"}>
+                            {c}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
                     <tbody>
                       {ex.rows.slice(0, 4).map((r) => (
                         <tr key={String(r[0])} className="border-t border-border/60">
                           <td className="py-1.5 pr-2 text-muted-foreground">{r[0]}</td>
-                          <td className="num py-1.5 text-right">{r[1]}</td>
-                          <td className="num py-1.5 text-right">{r[2]}</td>
-                          <td className="num py-1.5 pl-2 text-right text-ember">{r[3]}</td>
+                          <td className="num whitespace-nowrap py-1.5 pl-3 text-right">{r[1]}</td>
+                          <td className="num whitespace-nowrap py-1.5 pl-3 text-right">{r[2]}</td>
+                          <td className="num whitespace-nowrap py-1.5 pl-3 text-right text-ember">{r[3]}</td>
                         </tr>
                       ))}
                     </tbody>

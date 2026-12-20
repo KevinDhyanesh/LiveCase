@@ -12,8 +12,8 @@ export function ProgressCharts({ history, skills }: { history: Point[]; skills: 
   const line = history.map((h, i) => ({ ...h, n: i + 1, day: fmtDay(h.scoredAt) }));
   return (
     <div className="mt-10 grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <section className="rounded-xl border border-border bg-card p-5" aria-label="Overall score over time">
-        <h2 className="text-sm font-semibold">Overall score over time</h2>
+      <section className="rounded-2xl border border-border bg-card p-6" aria-label="Overall score over time">
+        <h2 className="font-display text-2xl">Overall score over time</h2>
         <LineChart responsive data={line} style={{ width: "100%", height: 260 }} margin={{ top: 16, right: 16, bottom: 0, left: -16 }}>
           <CartesianGrid stroke="var(--border)" vertical={false} />
           <XAxis dataKey="day" tick={axis} tickLine={false} axisLine={false} />
@@ -27,8 +27,8 @@ export function ProgressCharts({ history, skills }: { history: Point[]; skills: 
         </LineChart>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-5" aria-label="Average by skill">
-        <h2 className="text-sm font-semibold">Average by skill (last 5 cases)</h2>
+      <section className="rounded-2xl border border-border bg-card p-6" aria-label="Average by skill">
+        <h2 className="font-display text-2xl">Average by skill (last 5 cases)</h2>
         <BarChart responsive data={skills} layout="vertical" style={{ width: "100%", height: 260 }} margin={{ top: 16, right: 24, bottom: 0, left: 24 }}>
           <CartesianGrid stroke="var(--border)" horizontal={false} />
           <XAxis type="number" domain={[0, 5]} ticks={[0, 1, 2, 3, 4, 5]} tick={axis} tickLine={false} axisLine={false} />

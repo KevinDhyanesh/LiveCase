@@ -4,8 +4,7 @@ import { getUser } from "@/lib/supabase/server";
 import { listHistory } from "@/server/api/handlers";
 import { requestCtx } from "@/server/api/context";
 import { signOut } from "@/app/login/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { SiteFooter, SiteHeader } from "@/components/site/site-header";
 
 type Row = { id: string; caseId: string; caseTitle: string; stage: string; startedAt: number; overall: number | null };
 
@@ -20,45 +19,65 @@ export default async function HistoryPage() {
   const data = (await res.json()) as { sessions?: Row[]; error?: string };
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="font-mono text-sm font-semibold">LiveCase</Link>
-        <Link href="/progress" className="ml-auto mr-5 text-sm text-muted-foreground hover:text-foreground">Progress</Link>
-        <form action={signOut} className="flex items-center gap-3 text-sm text-muted-foreground">
-          <span>{user.email}</span>
-          <Button type="submit" size="sm" variant="outline">Sign out</Button>
-        </form>
-      </header>
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader
+        active="/history"
+        right={
+          <form action={signOut}>
+            <button type="submit" className="link-draw min-h-11 text-sm text-muted-foreground hover:text-foreground">
+              Sign out
+            </button>
+          </form>
+        }
+      />
+      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-8 sm:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="enter text-5xl leading-none sm:text-7xl">
+              Your <em className="text-ember">cases</em>
+            </h1>
+            <p className="mt-3 text-sm text-muted-foreground">Signed in as {user.email}</p>
+          </div>
+          <Link href="/cases" className="btn-ember inline-flex min-h-11 items-center rounded-full px-6 text-sm font-semibold">
+            New case
+          </Link>
+        </div>
 
-      <div className="mt-10 flex items-end justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Your cases</h1>
-        <Link
-          href="/cases"
-          className={cn(buttonVariants(), "bg-accent-brand font-semibold text-black hover:bg-accent-brand/85")}
-        >
-          New case
-        </Link>
-      </div>
+        {data.error && <p role="alert" className="mt-6 text-sm text-destructive">{data.error}</p>}
+        {data.sessions?.length === 0 && (
+          <div className="mt-10 rounded-2xl border border-dashed border-border p-10 text-center">
+            <p className="font-display text-3xl">Nothing here yet.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Start a case and it will be saved here, ready to resume.</p>
+          </div>
+        )}
 
-      {data.error && <p role="alert" className="mt-6 text-sm text-destructive">{data.error}</p>}
-      {data.sessions?.length === 0 && (
-        <p className="mt-6 text-sm text-muted-foreground">No cases yet. Start one and it will be saved here.</p>
-      )}
-
-      <ul className="mt-6 divide-y divide-border rounded-xl border border-border">
-        {data.sessions?.map((s) => (
-          <li key={s.id} className="flex items-center gap-4 px-4 py-3 text-sm">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{s.caseTitle}</p>
-              <p className="text-xs text-muted-foreground">{fmtDate(s.startedAt)} · {s.stage === "done" ? "Finished" : `In progress (${s.stage})`}</p>
-            </div>
-            <span className="w-16 text-right font-mono">{s.overall != null ? `${s.overall.toFixed(1)}/5` : "–"}</span>
-            <Link href={`/case/${s.caseId}?session=${s.id}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
-              {s.stage === "done" ? "View" : "Resume"}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
+        {!!data.sessions?.length && (
+          <ul className="mt-10 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            {data.sessions.map((s, i) => (
+              <li key={s.id} className="enter" style={{ "--d": Math.min(i, 6) * 0.5 } as React.CSSProperties}>
+                <Link
+                  href={`/case/${s.caseId}?session=${s.id}`}
+                  className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-accent/60"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display truncate text-2xl leading-tight">{s.caseTitle}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      <span className="num">{fmtDate(s.startedAt)}</span> ·{" "}
+                      {s.stage === "done" ? "Finished" : <span className="text-amber">In progress, {s.stage}</span>}
+                    </p>
+                  </div>
+                  <span className="num w-16 text-right text-lg">{s.overall != null ? s.overall.toFixed(1) : "–"}</span>
+                  <span className="text-sm text-ember">
+                    {s.stage === "done" ? "View" : "Resume"}{" "}
+                    <span aria-hidden className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

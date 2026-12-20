@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { authenticate, type AuthState } from "./actions";
 
 const input =
-  "h-11 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-12 w-full rounded-xl border border-input bg-card px-4 text-[15px] outline-none transition-colors focus-visible:border-ember";
 
 type Mode = "signin" | "signup";
 
@@ -18,7 +18,7 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <div className="mt-8">
-      <div role="tablist" aria-label="Sign in or create an account" className="grid grid-cols-2 rounded-lg bg-muted p-1 text-sm">
+      <div role="tablist" aria-label="Sign in or create an account" className="grid grid-cols-2 rounded-full border border-border bg-card p-1 text-sm">
         {(["signin", "signup"] as const).map((m) => (
           <button
             key={m}
@@ -27,8 +27,8 @@ export function LoginForm({ next }: { next?: string }) {
             aria-selected={mode === m}
             onClick={() => setMode(m)}
             className={cn(
-              "h-9 rounded-md font-medium transition-colors",
-              mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+              "min-h-10 rounded-full font-medium transition-all duration-300",
+              mode === m ? "bg-ember text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {m === "signin" ? "Sign in" : "Create account"}
@@ -70,9 +70,9 @@ export function LoginForm({ next }: { next?: string }) {
             )}
           </p>
         )}
-        {shown.message && <p role="status" className="text-sm text-accent-brand">{shown.message}</p>}
+        {shown.message && <p role="status" className="text-sm text-ember">{shown.message}</p>}
 
-        <Button type="submit" disabled={pending} className="h-11 w-full bg-accent-brand font-semibold text-black hover:bg-accent-brand/85">
+        <Button type="submit" disabled={pending} className="btn-ember h-12 w-full rounded-full text-base font-semibold">
           {pending ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
         </Button>
       </form>
