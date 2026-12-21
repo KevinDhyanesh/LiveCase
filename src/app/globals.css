@@ -390,3 +390,19 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Voice mode: a ring that breathes while the mic is listening */
+@keyframes lc-mic {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+.mic-ring {
+  animation: lc-mic 1.1s ease-in-out infinite;
+}

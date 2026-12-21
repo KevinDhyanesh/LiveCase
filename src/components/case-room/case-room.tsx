@@ -1,7 +1,9 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowUp, Mic, Square } from "lucide-react";
+import { mergeTranscript, shouldAutoSend } from "@/lib/voice";
+import { useVoice, type VoiceErrorCode } from "./use-voice";
 import { Wordmark } from "@/components/site/site-header";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -52,6 +54,35 @@ async function fetchSavedSession(id: string): Promise<Loaded> {
   return { ok: true, ...data, isNew: false };
 }
 
+// Voice settings live in localStorage, read through useSyncExternalStore so server and client agree.
+const PREF_EVENT = "livecase-pref";
+function usePref(key: string): [boolean, (v: boolean) => void] {
+  const value = useSyncExternalStore(
+    (cb) => {
+      window.addEventListener(PREF_EVENT, cb);
+      window.addEventListener("storage", cb);
+      return () => {
+        window.removeEventListener(PREF_EVENT, cb);
+        window.removeEventListener("storage", cb);
+      };
+    },
+    () => localStorage.getItem(key) === "1",
+    () => false
+  );
+  const set = (v: boolean) => {
+    localStorage.setItem(key, v ? "1" : "0");
+    window.dispatchEvent(new Event(PREF_EVENT));
+  };
+  return [value, set];
+}
+
+const VOICE_ERRORS: Record<VoiceErrorCode, string> = {
+  denied: "Microphone access is blocked. Allow it from the lock icon in the address bar, then try again.",
+  "no-speech": "I didn't catch anything. Tap the mic and speak a little louder.",
+  network: "Speech-to-text needs an internet connection. Check it and try again.",
+  other: "Voice input stopped unexpectedly. Try again, or type instead.",
+};
+
 export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeId?: string }) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -67,6 +98,25 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
   const [panel, setPanel] = useState<"chat" | "exhibits" | "notes">("chat");
   const [unseen, setUnseen] = useState(0);
   const started = useRef(false);
+  const [readAloud, setReadAloud] = usePref("livecase.voice.readAloud");
+  const [handsFree, setHandsFree] = usePref("livecase.voice.handsFree");
+  const voiceBase = useRef("");
+  const voice = useVoice({
+    onHeard: (finalText, interim) => setInput(mergeTranscript(voiceBase.current, finalText, interim)),
+    onDone: (finalText) => {
+      const text = mergeTranscript(voiceBase.current, finalText, "");
+      setInput(text);
+      if (finalText && shouldAutoSend(text, handsFree)) void send(text);
+    },
+  });
+  function startListening(base: string) {
+    voiceBase.current = base;
+    voice.start();
+  }
+  function toggleMic() {
+    if (voice.listening) voice.stop();
+    else startListening(input);
+  }
   const bottom = useRef<HTMLDivElement>(null);
 
   function apply(r: Loaded) {
@@ -103,9 +153,9 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
     bottom.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, reveal]);
 
-  async function send() {
-    const text = input.trim();
-    if (!text || !sessionId || sending) return;
+  async function send(override?: string) {
+    const text = (override ?? input).trim();
+    if (!text || !sessionId || sending || voice.listening) return;
     setSending(true);
     setError(null);
     setMessages((m) => [...m, { role: "candidate", text }]);
@@ -126,6 +176,11 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
       }
       const turn = data as TurnResult;
       setMessages((m) => [...m, { role: "interviewer", text: turn.reply }]);
+      // Voice mode: read the reply aloud; in hands-free mode, listen for the next answer once it has been read.
+      if (readAloud || handsFree) {
+        const listenAgain = handsFree && turn.stage !== "done" && voice.canListen;
+        voice.speak(turn.reply, listenAgain ? () => startListening("") : undefined);
+      }
       setStage(turn.stage);
       if (turn.newExhibits.length) {
         setExhibits((e) => [...e, ...turn.newExhibits]);
@@ -256,8 +311,34 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
             </div>
           )}
 
+          {/* Voice mode: two switches, plus what the mic is doing */}
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-ink px-3 pt-2 text-xs">
+            <span className="label mr-1 text-muted-foreground">Voice</span>
+            {voice.canSpeak && (
+              <VoiceToggle on={readAloud} onChange={(v) => { setReadAloud(v); if (!v) voice.cancelSpeech(); }}>
+                Read replies aloud
+              </VoiceToggle>
+            )}
+            {voice.canListen && voice.canSpeak && (
+              <VoiceToggle on={handsFree} onChange={setHandsFree}>
+                Hands-free
+              </VoiceToggle>
+            )}
+            <p role="status" className="ml-auto text-muted-foreground">
+              {voice.listening
+                ? "Listening… pause when you're done."
+                : voice.error
+                  ? <span className="text-destructive">{VOICE_ERRORS[voice.error]}</span>
+                  : !voice.canListen
+                    ? "Speaking your answer works in Chrome, Edge and Safari."
+                    : handsFree
+                      ? "Hands-free: your answer sends when you stop talking."
+                      : null}
+            </p>
+          </div>
+
           <form
-            className="flex items-end gap-2 border-t border-ink p-3"
+            className="flex items-end gap-2 p-3 pt-2"
             onSubmit={(e) => {
               e.preventDefault();
               void send();
@@ -265,7 +346,10 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
           >
             <textarea
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => {
+                voice.cancelSpeech();
+                setInput(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -279,9 +363,25 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
               aria-label="Your message"
               className="min-h-12 flex-1 resize-none border-0 border-b border-ink bg-transparent px-1 py-2.5 text-[15px] outline-none transition-colors focus-visible:border-b-2 focus-visible:border-ember disabled:opacity-50"
             />
+            {voice.canListen && (
+              <button
+                type="button"
+                onClick={toggleMic}
+                disabled={!sessionId || done || sending}
+                aria-pressed={voice.listening}
+                aria-label={voice.listening ? "Stop listening" : "Speak your answer"}
+                className={cn(
+                  "relative grid size-12 shrink-0 place-items-center border border-ink transition-colors disabled:pointer-events-none disabled:opacity-40",
+                  voice.listening ? "bg-ink text-paper" : "bg-card hover:bg-amber/30"
+                )}
+              >
+                {voice.listening && <span aria-hidden className="mic-ring absolute inset-0 border-2 border-ember" />}
+                {voice.listening ? <Square className="size-4" /> : <Mic className="size-5" />}
+              </button>
+            )}
             <button
               type="submit"
-              disabled={!input.trim() || sending || !sessionId || done}
+              disabled={!input.trim() || sending || !sessionId || done || voice.listening}
               aria-label="Send"
               className="btn-ember grid size-12 shrink-0 place-items-center disabled:pointer-events-none disabled:opacity-40"
             >
@@ -309,5 +409,23 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
         Simplified for practice. Not investment advice. Not affiliated with any consulting firm.
       </footer>
     </div>
+  );
+}
+
+/** A small on/off switch for the voice settings row. */
+function VoiceToggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => onChange(!on)}
+      className={cn(
+        "inline-flex min-h-9 items-center gap-1.5 border-b px-2 transition-colors",
+        on ? "border-ink bg-ink text-paper" : "border-border text-muted-foreground hover:border-ink hover:text-foreground"
+      )}
+    >
+      <span aria-hidden className={cn("size-2 border", on ? "border-paper bg-ember" : "border-current")} />
+      {children}
+    </button>
   );
 }
