@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { ImageResponse } from "next/og";
+import { LogoMark } from "@/components/site/logo-mark";
 import { getShareCard } from "@/server/api/handlers";
 import { requestCtx } from "@/server/api/context";
 
@@ -31,9 +32,9 @@ export async function GET(_request: NextRequest, ctx: RouteContext<"/api/session
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 30 }}>
-          <div style={{ width: 28, height: 28, background: flare, border: `2px solid ${ink}` }} />
+          <LogoMark size={40} />
           <span>Live</span>
-          <span style={{ fontStyle: "italic", marginLeft: -12 }}>Case.</span>
+          <span style={{ fontStyle: "italic", marginLeft: -12 }}>Case</span>
           <span style={{ marginLeft: "auto", fontSize: 18, color: muted, letterSpacing: 4 }}>SCORECARD</span>
         </div>
 

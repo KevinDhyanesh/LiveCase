@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/site/logo-mark";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -10,14 +11,9 @@ const LINKS = [
 export function Wordmark({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("group inline-flex items-center gap-2", className)} aria-label="LiveCase home">
-      <span
-        aria-hidden
-        className="flare grid size-7 place-items-center border border-ink font-display text-lg leading-none text-ink transition-transform duration-300 group-hover:-rotate-6"
-      >
-        L
-      </span>
+      <LogoMark size={32} className="shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
       <span className="font-display text-[1.7rem] leading-none tracking-tight">
-        Live<span className="italic">Case.</span>
+        Live<span className="italic">Case</span>
       </span>
     </Link>
   );
