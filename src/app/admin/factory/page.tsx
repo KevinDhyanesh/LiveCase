@@ -6,16 +6,24 @@ import { listDrafts } from "@/server/factory/handlers";
 import { createSupabaseFactory } from "@/server/factory/supabase";
 import type { DraftSummary } from "@/server/factory/types";
 import { NewDraftForm } from "./new-draft-form";
+import { RefreshPanel } from "./refresh-panel";
+import { listPickerCases } from "@/server/api/handlers";
+import { createSupabaseCatalog } from "@/server/cases/supabase-catalog";
+import { refreshQueue } from "@/lib/refresh-queue";
 
 const fmt = (ms: number) => new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export default async function FactoryPage() {
+export default async function FactoryPage({ searchParams }: PageProps<"/admin/factory">) {
   const user = await getUser();
   // Not signed in, or not an admin: this page doesn't exist for them.
   if (!user?.isAdmin) notFound();
 
   const res = await listDrafts({ factory: createSupabaseFactory(), ai: null, user: { id: user.id, isAdmin: true } });
   const { drafts = [] } = (await res.json()) as { drafts?: DraftSummary[] };
+  const rows = refreshQueue(await listPickerCases({ cases: createSupabaseCatalog() }), new Date());
+  const { company, quarter } = await searchParams;
+  const prefillDoc =
+    typeof company === "string" && typeof quarter === "string" ? `${company}, ${quarter} results (investor presentation)` : undefined;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -26,11 +34,13 @@ export default async function FactoryPage() {
         Case <span className="mark italic" style={{ "--d": 1 } as React.CSSProperties}>factory.</span>
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Paste text from a company&apos;s results report. The AI drafts a case, the server checks that every exhibit
+        Upload or paste a company&apos;s results report. The AI drafts a case, the server checks that every exhibit
         number is in your text, and you publish it when it&apos;s clean.
       </p>
 
-      <NewDraftForm />
+      <RefreshPanel rows={rows} />
+
+      <NewDraftForm key={prefillDoc ?? "blank"} defaultDoc={prefillDoc} />
 
       <h2 className="mt-14 text-3xl">Drafts</h2>
       {drafts.length === 0 ? (
