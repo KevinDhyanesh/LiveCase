@@ -9,6 +9,8 @@ import {
   postMessage,
   startSession,
   MAX_MESSAGE_CHARS,
+  MAX_SESSIONS_PER_DAY,
+  MAX_TURNS_PER_SESSION,
   type Ctx,
 } from "./handlers";
 import { createMemoryRepository } from "@/server/session/store";
@@ -84,6 +86,26 @@ describe("startSession", () => {
     expect(body.stage).toBe("clarify");
     expect(body.opening).toBe(seed.prompt);
     expect(repo.size()).toBe(1);
+  });
+
+  it("429s once a user has started the daily limit of cases", async () => {
+    for (let i = 0; i < MAX_SESSIONS_PER_DAY; i++) expect((await startSession({ caseId: seed.id }, ctx())).status).toBe(201);
+    const res = await startSession({ caseId: seed.id }, ctx());
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/tomorrow/i);
+    // another user is unaffected
+    expect((await startSession({ caseId: seed.id }, ctx(createFakeProvider([]), "user-2"))).status).toBe(201);
+  });
+});
+
+describe("postMessage limits", () => {
+  it("429s once a case has used its message limit, without calling the AI", async () => {
+    const { sessionId } = await start();
+    await update(sessionId, (s) => {
+      for (let i = 0; i < MAX_TURNS_PER_SESSION; i++) s.history.push({ role: "user", text: "q" }, { role: "model", text: "a" });
+    });
+    const res = await postMessage(sessionId, { text: "one more" }, ctx(failing));
+    expect(res.status).toBe(429);
   });
 });
 

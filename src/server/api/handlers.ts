@@ -12,6 +12,10 @@ import { runTurn } from "@/server/interviewer/turn";
 import { buildScorecard } from "@/server/scorecard/build";
 
 export const MAX_MESSAGE_CHARS = 2000;
+/** Caps that stop one account from spending the shared Gemini quota. A real case uses about 15 to 25 messages. */
+export const MAX_SESSIONS_PER_DAY = 15;
+export const MAX_TURNS_PER_SESSION = 60;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Everything a handler needs: where sessions live, the AI, and who is signed in (null = signed out). */
 export type Ctx = { repo: SessionRepository; cases: CaseCatalog; ai: AiProvider | null; userId: string | null };
@@ -68,6 +72,10 @@ export async function startSession(body: unknown, ctx: Ctx): Promise<Response> {
   const seed = await ctx.cases.get(parsed.data.caseId);
   if (!seed) return error(404, "That case does not exist.");
   try {
+    const since = Date.now() - DAY_MS;
+    const today = (await ctx.repo.listForUser(ctx.userId)).filter((s) => s.startedAt > since).length;
+    if (today >= MAX_SESSIONS_PER_DAY)
+      return error(429, `You've started ${MAX_SESSIONS_PER_DAY} cases in the last 24 hours, which is the daily limit. Finish a saved case from your history, or come back tomorrow.`);
     const session = await ctx.repo.create(
       ctx.userId,
       seed.id,
@@ -115,6 +123,8 @@ export async function postMessage(sessionId: string, body: unknown, ctx: Ctx): P
   if (loaded instanceof Response) return loaded;
   const { session, seed } = loaded;
   if (!ctx.ai) return error(503, NO_AI);
+  if (session.history.filter((m) => m.role === "user").length >= MAX_TURNS_PER_SESSION)
+    return error(429, `This case has reached its limit of ${MAX_TURNS_PER_SESSION} messages. Wrap up with your recommendation, or start a new case.`);
   if (busy.has(sessionId)) return error(409, "Still replying to your last message.");
 
   busy.add(sessionId);
