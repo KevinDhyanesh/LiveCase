@@ -12,6 +12,7 @@ const NSE_SYMBOLS: Record<string, string> = {
   eternal: "ETERNAL",
   "jubilant-foodworks": "JUBLFOOD",
   "hero-motocorp": "HEROMOTOCO",
+  "jubilant-popeyes": "JUBLFOOD",
 };
 
 export type RefreshRow = {

@@ -87,7 +87,11 @@ export function ExhibitPanel({ exhibits, totalCount }: { exhibits: PublicExhibit
               <a href={active.source.url} target="_blank" rel="noreferrer" className="link-draw text-foreground/90 hover:text-foreground">
                 {active.source.doc}
               </a>
-              , slide <span className="num">{active.source.slide}</span> (PDF page <span className="num">{active.source.pdfPage}</span>)
+              {active.source.kind !== "web" && (
+                <>
+                  , slide <span className="num">{active.source.slide}</span> (PDF page <span className="num">{active.source.pdfPage}</span>)
+                </>
+              )}
             </p>
           </div>
         )}

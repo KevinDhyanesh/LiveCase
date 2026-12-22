@@ -128,11 +128,15 @@ export function ScorecardCard({ sessionId, caseTitle }: { sessionId: string; cas
       <h4 className="label mt-6 text-muted-foreground">Sources</h4>
       <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
         {card.sources.map((src) => (
-          <li key={src.slide}>
+          <li key={`${src.url}-${src.slide}`}>
             <a href={src.url} target="_blank" rel="noreferrer" className="link-draw hover:text-foreground">
               {src.doc}
             </a>
-            , slide <span className="num">{src.slide}</span> (PDF page <span className="num">{src.pdfPage}</span>)
+            {src.kind !== "web" && (
+              <>
+                , slide <span className="num">{src.slide}</span> (PDF page <span className="num">{src.pdfPage}</span>)
+              </>
+            )}
           </li>
         ))}
       </ul>

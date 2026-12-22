@@ -2,7 +2,10 @@ import "server-only";
 import { z } from "zod";
 
 // Where a number came from: document + slide (as printed) + PDF page.
+// A "web" source (a news report quoting official data) has no slides: slide and pdfPage are both 1
+// for its first article and so on, matching the [page N] markers in its transcription.
 export const SourceSchema = z.object({
+  kind: z.enum(["pdf", "web"]).optional(),
   doc: z.string().min(1),
   url: z.url(),
   slide: z.number().int().positive(),
