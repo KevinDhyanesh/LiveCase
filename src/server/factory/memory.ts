@@ -19,7 +19,7 @@ export function createMemoryFactory(): FactoryRepository & { published: Map<stri
     async list() {
       return [...drafts.values()]
         .sort((a, b) => b.updatedAt - a.updatedAt)
-        .map((d) => ({ id: d.id, caseId: d.caseId, status: d.status, sourceDoc: d.sourceDoc, updatedAt: d.updatedAt, title: titleOf(d.seedJson) }));
+        .map((d) => ({ id: d.id, caseId: d.caseId, status: d.status, sourceDoc: d.sourceDoc, updatedAt: d.updatedAt, aiAccuracy: d.aiAccuracy, title: titleOf(d.seedJson) }));
     },
     async get(id) {
       const d = drafts.get(id);

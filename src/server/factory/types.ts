@@ -1,4 +1,5 @@
 import type { CaseSeed } from "@/server/cases/schema";
+import type { DraftAccuracy } from "./accuracy";
 
 export type DraftStatus = "draft" | "published";
 
@@ -16,11 +17,13 @@ export type Draft = {
   createdAt: number;
   updatedAt: number;
   publishedAt: number | null;
+  /** How accurate the AI's first draft was, before any human edit (null for drafts made before tracking). */
+  aiAccuracy: DraftAccuracy | null;
 };
 
-export type DraftSummary = Pick<Draft, "id" | "caseId" | "status" | "sourceDoc" | "updatedAt"> & { title: string | null };
+export type DraftSummary = Pick<Draft, "id" | "caseId" | "status" | "sourceDoc" | "updatedAt" | "aiAccuracy"> & { title: string | null };
 
-export type NewDraft = Pick<Draft, "seedJson" | "sourceDoc" | "sourceUrl" | "sourceText" | "createdBy">;
+export type NewDraft = Pick<Draft, "seedJson" | "sourceDoc" | "sourceUrl" | "sourceText" | "createdBy" | "aiAccuracy">;
 
 /** A published case already uses this id (from another draft). Nothing was written. */
 export class CaseIdTakenError extends Error {

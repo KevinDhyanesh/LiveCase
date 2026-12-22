@@ -1,0 +1,178 @@
+{
+  "runAt": "2026-12-22T13:32:20.429Z",
+  "models": [
+    "gemini-3.8-flash",
+    "default fallback"
+  ],
+  "sources": 12,
+  "failed": 1,
+  "summary": {
+    "drafts": 11,
+    "validRate": 0.8181818181818182,
+    "numberAccuracy": 0.9834123222748815,
+    "inventedNumbers": 7,
+    "pageAccuracy": 1,
+    "publishableRate": 0.5454545454545454
+  },
+  "cases": [
+    {
+      "caseId": "asian-paints-q2-fy27",
+      "seconds": 32,
+      "valid": true,
+      "numbers": {
+        "total": 29,
+        "matched": 29
+      },
+      "pages": {
+        "total": 3,
+        "matched": 3
+      },
+      "publishable": true
+    },
+    {
+      "caseId": "eternal-q2-fy27",
+      "seconds": 33,
+      "valid": true,
+      "numbers": {
+        "total": 19,
+        "matched": 18
+      },
+      "pages": {
+        "total": 1,
+        "matched": 1
+      },
+      "publishable": false
+    },
+    {
+      "caseId": "havells-q2-fy27",
+      "seconds": 31,
+      "valid": false,
+      "numbers": {
+        "total": 0,
+        "matched": 0
+      },
+      "pages": {
+        "total": 0,
+        "matched": 0
+      },
+      "publishable": false
+    },
+    {
+      "caseId": "hero-motocorp-q2-fy27",
+      "seconds": 58,
+      "valid": false,
+      "numbers": {
+        "total": 0,
+        "matched": 0
+      },
+      "pages": {
+        "total": 0,
+        "matched": 0
+      },
+      "publishable": false
+    },
+    {
+      "caseId": "indigo-q2-fy27",
+      "seconds": 31,
+      "valid": true,
+      "numbers": {
+        "total": 119,
+        "matched": 119
+      },
+      "pages": {
+        "total": 3,
+        "matched": 3
+      },
+      "publishable": true
+    },
+    {
+      "caseId": "jubilant-foodworks-q2-fy27",
+      "seconds": 32,
+      "valid": true,
+      "numbers": {
+        "total": 44,
+        "matched": 44
+      },
+      "pages": {
+        "total": 3,
+        "matched": 3
+      },
+      "publishable": true
+    },
+    {
+      "caseId": "jubilant-popeyes-q2-fy27",
+      "seconds": 29,
+      "error": "AiUnavailableError"
+    },
+    {
+      "caseId": "pi-industries-q2-fy27",
+      "seconds": 7,
+      "valid": true,
+      "numbers": {
+        "total": 18,
+        "matched": 18
+      },
+      "pages": {
+        "total": 1,
+        "matched": 1
+      },
+      "publishable": true
+    },
+    {
+      "caseId": "pune-ev-market-sizing",
+      "seconds": 6,
+      "valid": true,
+      "numbers": {
+        "total": 40,
+        "matched": 38
+      },
+      "pages": {
+        "total": 3,
+        "matched": 3
+      },
+      "publishable": false
+    },
+    {
+      "caseId": "tata-consumer-q2-fy27",
+      "seconds": 5,
+      "valid": true,
+      "numbers": {
+        "total": 36,
+        "matched": 36
+      },
+      "pages": {
+        "total": 3,
+        "matched": 3
+      },
+      "publishable": true
+    },
+    {
+      "caseId": "trent-q2-fy27",
+      "seconds": 11,
+      "valid": true,
+      "numbers": {
+        "total": 35,
+        "matched": 35
+      },
+      "pages": {
+        "total": 3,
+        "matched": 3
+      },
+      "publishable": true
+    },
+    {
+      "caseId": "varun-beverages-q3-cy26",
+      "seconds": 32,
+      "valid": true,
+      "numbers": {
+        "total": 82,
+        "matched": 78
+      },
+      "pages": {
+        "total": 3,
+        "matched": 3
+      },
+      "publishable": false
+    }
+  ]
+}

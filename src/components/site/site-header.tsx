@@ -59,7 +59,7 @@ export function SiteFooter() {
         <p className="max-w-sm text-xs text-muted-foreground">
           Simplified for practice. Not investment advice. Not affiliated with any consulting firm.
         </p>
-        <span className="label text-muted-foreground">Numbers over hunches.</span>
+        <a href="/accuracy" className="link-draw label text-muted-foreground hover:text-foreground">How accurate is the AI?</a>
       </div>
     </footer>
   );

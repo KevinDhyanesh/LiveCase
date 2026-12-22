@@ -15,6 +15,7 @@ An AI interviewer runs the case. The data unlocks as exhibits when you ask the r
 5. **Get a scorecard.** You're scored on structure, hypothesis, maths, chart reading and synthesis. Each score quotes your own words as evidence, and you can download the card as an image.
 6. **Track your progress.** The progress page shows your score over time, your weakest skill with a tip, and the next case to drill it.
 7. **Admin case factory.** You paste text from a results report, the AI drafts a case, and the server checks that every exhibit number appears in the source before you publish it.
+8. **Measured AI accuracy.** Every AI draft is scored before any edit. A benchmark redrafts all 12 cases from their official sources, and 98.3% of the numbers the AI wrote were in the source. See the live results at `/accuracy`, or run `npm run eval:factory`.
 
 ## Screenshots
 

@@ -5,6 +5,7 @@ import type { AiProvider } from "@/server/ai/types";
 import { AiUnavailableError } from "@/server/ai/errors";
 import { pageMarkers, validateDraft } from "./checks";
 import { draftCase } from "./draft";
+import { measureDraft } from "./accuracy";
 import { CaseIdTakenError, type FactoryRepository } from "./types";
 
 export type FactoryCtx = {
@@ -43,7 +44,9 @@ export async function createDraft(body: unknown, ctx: FactoryCtx): Promise<Respo
 
   try {
     const seedJson = await draftCase(parsed.data, ctx.ai);
-    const draft = await ctx.factory.create({ ...parsed.data, seedJson, createdBy: ctx.user.id });
+    // Score the AI's raw output now, before any human edit, so accuracy tracking measures the model.
+    const aiAccuracy = measureDraft(seedJson, parsed.data.sourceText);
+    const draft = await ctx.factory.create({ ...parsed.data, seedJson, createdBy: ctx.user.id, aiAccuracy });
     return Response.json({ id: draft.id, check: validateDraft(seedJson, draft.sourceText) }, { status: 201 });
   } catch (err) {
     if (err instanceof AiUnavailableError)

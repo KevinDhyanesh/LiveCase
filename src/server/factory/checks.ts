@@ -69,6 +69,11 @@ export function checkNumbers(seed: CaseSeed, source: string): Unmatched[] {
   return problems;
 }
 
+/** How many numbers the exhibits show (cells and notes), counted the same way checkNumbers checks them. */
+export function exhibitNumberCount(seed: CaseSeed): number {
+  return seed.exhibits.reduce((n, ex) => n + [...ex.rows.flat().map(String), ex.note ?? ""].reduce((m, t) => m + tokens(t).length, 0), 0);
+}
+
 /** Each exhibit's PDF page must be one of the "[page N]" markers in the source. */
 export function checkPages(seed: CaseSeed, source: string): { exhibitId: string; pdfPage: number }[] {
   const pages = pageMarkers(source);

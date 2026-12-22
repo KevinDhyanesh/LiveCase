@@ -1,6 +1,7 @@
 import "server-only";
 import { adminDb } from "@/server/supabase-admin";
 import { CaseIdTakenError, type Draft, type DraftStatus, type FactoryRepository } from "./types";
+import type { DraftAccuracy } from "./accuracy";
 
 type Row = {
   id: string;
@@ -14,6 +15,7 @@ type Row = {
   created_at: string;
   updated_at: string;
   published_at: string | null;
+  ai_accuracy: DraftAccuracy | null;
 };
 
 const toDraft = (r: Row): Draft => ({
@@ -28,6 +30,7 @@ const toDraft = (r: Row): Draft => ({
   createdAt: Date.parse(r.created_at),
   updatedAt: Date.parse(r.updated_at),
   publishedAt: r.published_at ? Date.parse(r.published_at) : null,
+  aiAccuracy: r.ai_accuracy ?? null,
 });
 
 const fail = (what: string, error: { message: string } | null): never => {
@@ -50,7 +53,7 @@ export function createSupabaseFactory(): FactoryRepository {
     async list() {
       const { data, error } = await adminDb()
         .from("case_drafts")
-        .select("id, case_id, status, source_doc, updated_at, seed_json")
+        .select("id, case_id, status, source_doc, updated_at, seed_json, ai_accuracy")
         .order("updated_at", { ascending: false })
         .limit(100);
       if (error) fail("list drafts", error);
@@ -61,6 +64,7 @@ export function createSupabaseFactory(): FactoryRepository {
         sourceDoc: r.source_doc,
         updatedAt: Date.parse(r.updated_at),
         title: titleOf(r.seed_json),
+        aiAccuracy: (r.ai_accuracy as DraftAccuracy | null) ?? null,
       }));
     },
 
@@ -80,6 +84,7 @@ export function createSupabaseFactory(): FactoryRepository {
           source_url: input.sourceUrl,
           source_text: input.sourceText,
           created_by: input.createdBy,
+          ai_accuracy: input.aiAccuracy,
         })
         .select("*")
         .single<Row>();

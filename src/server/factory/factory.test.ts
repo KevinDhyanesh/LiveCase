@@ -68,6 +68,15 @@ describe("factory handlers: drafting and publishing", () => {
     return (await res.json()) as { id: string; check: { publishable: boolean } };
   }
 
+  it("scores the AI's first draft for accuracy and keeps the score", async () => {
+    const { id } = await newDraft();
+    const stored = await factory.get(id);
+    expect(stored?.aiAccuracy?.valid).toBe(true);
+    expect(stored?.aiAccuracy?.numbers.total).toBeGreaterThan(0);
+    const [summary] = await factory.list();
+    expect(summary.aiAccuracy).toEqual(stored?.aiAccuracy);
+  });
+
   it("rejects source text that is too short or has no page markers", async () => {
     expect((await createDraft({ ...INPUT, sourceText: "short" }, ctx())).status).toBe(400);
     expect((await createDraft({ ...INPUT, sourceText: "x ".repeat(300) }, ctx())).status).toBe(400);
