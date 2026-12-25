@@ -10,6 +10,7 @@ import {
   startSession,
   MAX_MESSAGE_CHARS,
   MAX_SESSIONS_PER_DAY,
+  MAX_SITE_SESSIONS_PER_DAY,
   MAX_TURNS_PER_SESSION,
   type Ctx,
 } from "./handlers";
@@ -95,6 +96,14 @@ describe("startSession", () => {
     expect((await res.json()).error).toMatch(/tomorrow/i);
     // another user is unaffected
     expect((await startSession({ caseId: seed.id }, ctx(createFakeProvider([]), "user-2"))).status).toBe(201);
+  });
+
+  it("429s for everyone once the whole site hits its daily case limit", async () => {
+    for (let i = 0; i < MAX_SITE_SESSIONS_PER_DAY; i++)
+      await repo.create(`guest-${i}`, seed.id, { role: "model", text: seed.prompt }, []);
+    const res = await startSession({ caseId: seed.id }, ctx(createFakeProvider([]), "fresh-guest"));
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/busy/i);
   });
 });
 

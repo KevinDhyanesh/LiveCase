@@ -118,6 +118,15 @@ export function createSupabaseRepository(cases: CaseCatalog): SessionRepository 
       session.scorecard = card;
     },
 
+    async countStartedSince(since) {
+      const { count, error } = await db()
+        .from("case_sessions")
+        .select("id", { count: "exact", head: true })
+        .gt("started_at", new Date(since).toISOString());
+      if (error) fail("count sessions", error);
+      return count ?? 0;
+    },
+
     async listForUser(userId) {
       const { data, error } = await db()
         .from("case_sessions")

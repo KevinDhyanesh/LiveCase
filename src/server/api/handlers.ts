@@ -15,6 +15,8 @@ export const MAX_MESSAGE_CHARS = 2000;
 /** Caps that stop one account from spending the shared Gemini quota. A real case uses about 15 to 25 messages. */
 export const MAX_SESSIONS_PER_DAY = 15;
 export const MAX_TURNS_PER_SESSION = 60;
+/** Guests need no account, so someone could make many; this caps the whole site's AI use per day. */
+export const MAX_SITE_SESSIONS_PER_DAY = 300;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Everything a handler needs: where sessions live, the AI, and who is signed in (null = signed out). */
@@ -25,7 +27,7 @@ const MessageBody = z.object({ text: z.string() });
 
 const error = (status: number, message: string) => Response.json({ error: message }, { status });
 
-const SIGNED_OUT = "Please sign in to play a case.";
+const SIGNED_OUT = "Your browser session was lost. Reload the page and try again.";
 const NOT_FOUND = "This case session wasn't found. Please start a new case.";
 const NO_AI = "The AI interviewer is not set up. Add GEMINI_API_KEY to .env.local and restart.";
 
@@ -76,6 +78,8 @@ export async function startSession(body: unknown, ctx: Ctx): Promise<Response> {
     const today = (await ctx.repo.listForUser(ctx.userId)).filter((s) => s.startedAt > since).length;
     if (today >= MAX_SESSIONS_PER_DAY)
       return error(429, `You've started ${MAX_SESSIONS_PER_DAY} cases in the last 24 hours, which is the daily limit. Finish a saved case from your history, or come back tomorrow.`);
+    if ((await ctx.repo.countStartedSince(since)) >= MAX_SITE_SESSIONS_PER_DAY)
+      return error(429, "LiveCase is very busy today and has hit its daily limit of new cases. Finish a saved case from your history, or come back tomorrow.");
     const session = await ctx.repo.create(
       ctx.userId,
       seed.id,

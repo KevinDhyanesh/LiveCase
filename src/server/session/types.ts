@@ -41,6 +41,8 @@ export interface SessionRepository {
   save(session: Session): Promise<void>;
   saveScorecard(session: Session, card: Scorecard): Promise<void>;
   listForUser(userId: string): Promise<SessionSummary[]>;
+  /** How many sessions anyone has started since this time (ms), for the site-wide daily cap. */
+  countStartedSince(since: number): Promise<number>;
   /** Every scorecard the user has, for the progress dashboard. */
   listScoredForUser(userId: string): Promise<ScoredCase[]>;
 }

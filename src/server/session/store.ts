@@ -70,6 +70,9 @@ export function createMemoryRepository(): SessionRepository & { size(): number }
           skills: s.scorecard!.skills.map((k) => ({ id: k.id, score: k.score })),
         }));
     },
+    async countStartedSince(since) {
+      return [...rows.values()].filter((s) => s.startedAt > since).length;
+    },
     async listForUser(userId) {
       return [...rows.values()]
         .filter((s) => s.userId === userId)

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { needsGuest } from "@/lib/guest";
 
 // Refreshes the Supabase auth token on each request and passes the new cookies on.
 // Follows Supabase's Next.js guide: nothing may run between createServerClient and getClaims.
@@ -24,6 +25,11 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub && needsGuest(request.nextUrl.pathname)) {
+    // No sign-in page: a first-time visitor gets a hidden guest account, kept in a cookie.
+    const { error } = await supabase.auth.signInAnonymously();
+    if (error) console.error("[livecase] guest sign-in failed", { message: error.message });
+  }
   return response;
 }

@@ -23,7 +23,8 @@ export default async function HistoryPage() {
       <SiteHeader
         active="/history"
         right={
-          <form action={signOut}>
+          // Guests have no email or password, so signing out would lose their cases for good.
+          user.email && <form action={signOut}>
             <button type="submit" className="link-draw min-h-11 text-sm text-muted-foreground hover:text-foreground">
               Sign out
             </button>
@@ -37,7 +38,9 @@ export default async function HistoryPage() {
             <h1 className="enter mt-5 text-[clamp(2.8rem,8vw,6.5rem)] uppercase leading-[0.95]" style={{ "--d": 1 } as React.CSSProperties}>
               Your <span className="mark italic" style={{ "--d": 1 } as React.CSSProperties}>cases.</span>
             </h1>
-            <p className="mt-4 text-sm text-muted-foreground">Signed in as {user.email}</p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              {user.email ? `Signed in as ${user.email}` : "Saved on this browser. Use the same browser to come back to them."}
+            </p>
           </div>
           <Link href="/cases" className="btn-ember inline-flex min-h-11 items-center px-6 text-sm font-semibold">
             New case
