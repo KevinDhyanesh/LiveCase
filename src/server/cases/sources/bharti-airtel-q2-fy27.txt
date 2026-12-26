@@ -1,0 +1,33 @@
+Bharti Airtel, Quarterly IR Pack (consolidated), quarter ended 30 September 2026
+https://assets.airtel.in/static-assets/cms/investor/docs/quarterly_results/2026-27/Q2/Quarterly-IR-Pack-Bharti-Airtel-Consolidated.pdf
+Transcribed from the official PDF. PDF page = printed page number + 1. Rs. in millions unless stated.
+
+[page 13]
+Page 12 of 58. 3.3.3 Mobile Services (India). Quarter ended Sep-26, Sep-25, Y-o-Y growth
+Total revenues: 309,431; 281,167; 10%
+EBITDA: 188,735; 169,515; 11%
+EBITDA / Total revenues: 61.0%; 60.3%; 0.7 pp
+EBIT: 106,756; 88,124; 21%
+Capex: 35,999; 42,707; -16%
+
+[page 14]
+Page 13 of 58. 3.3.4 Homes Services. Quarter ended Sep-26, Sep-25, Y-o-Y growth
+Total revenues: 23,360; 18,646; 25%
+EBITDA: 11,401; 9,335; 22%
+EBITDA / Total revenues: 48.8%; 50.1%; -1.3 pp
+
+[page 18]
+Page 17 of 58. 4.2 Mobile Services India. Sep-26, Jun-26, Sep-25
+Customer Base (000's): 377,224; 376,508; 364,192 (Y-o-Y 3.6%)
+Net Additions (000's): 716; 3,265; 1,396
+Postpaid Base (000's): 31,238; 30,004; 27,523 (Y-o-Y 13.5%)
+Monthly Churn: 2.9%; 2.6%; 2.9%
+Average Revenue Per User (ARPU), Rs: 271; 264; 256 (Q-on-Q 2.7%, Y-o-Y 5.9%)
+Data Customer Base (000's): 305,449; 303,195; 289,433
+Data customers as % of Customer Base: 81.0%; 80.5%; 79.5%
+Total GBs on the network (Mn GBs): 33,358; 31,062; 24,446
+Data Usage per customer per month (GBs): 36.5; 34.4; 28.3 (Y-o-Y 28.8%)
+4.3 Homes Services. Sep-26, Jun-26, Sep-25
+Homes Customers (000's): 15,369; 14,694; 11,928 (Y-o-Y 28.9%)
+Net additions (000's): 676; 473; 951
+Average Revenue Per User (ARPU), Rs: 509; 523; 534 (Y-o-Y -4.6%)

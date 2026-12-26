@@ -34,6 +34,26 @@ export function stageGoalsFor(caseType: string): StageGoals {
       synthesise:
         "The candidate recommends. Goal met when they give a clear go or no-go first, the main reason with numbers, the conditions or risks to watch, and concrete next steps. If it is vague, push for specifics once.",
     };
+  if (t.includes("pricing"))
+    return {
+      clarify:
+        "The candidate clarifies the objective (revenue, profit or share), which customers and plans the price change covers, and the time frame. Answer only from the case facts. Goal met when the pricing decision to be made is clear.",
+      structure:
+        "The candidate lays out a structure. Push back on a generic list of pricing methods. Goal met when it covers what customers get for their money, how many might leave (churn) and the break-even loss, what rivals could do, and how to apply the change (which customers, how fast).",
+      analyse: ANALYSE,
+      synthesise:
+        "The candidate recommends. Goal met when they say clearly whether to raise, hold or cut prices and for whom, give the main reason with numbers, name the signal that would make them stop, and give concrete next steps. If it is vague, push for specifics once.",
+    };
+  if (t.includes("m&a"))
+    return {
+      clarify:
+        "The candidate clarifies why the buyer wants this deal, what exactly is being bought, and how success is measured. Answer only from the case facts. Goal met when the question about the deal is clear.",
+      structure:
+        "The candidate lays out a structure. Push back on a generic checklist. Goal met when it covers strategic fit, whether the price is fair for the target's earnings, the size of the synergies, how the deal is funded and the debt it brings, and integration risk.",
+      analyse: ANALYSE,
+      synthesise:
+        "The candidate recommends. Goal met when they give a clear verdict on the deal first, the main reason with numbers, what must go right after closing, and concrete next steps. If it is vague, push for specifics once.",
+    };
   if (t.includes("profitab"))
     return {
       clarify:

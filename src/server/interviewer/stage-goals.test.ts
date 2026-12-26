@@ -26,8 +26,22 @@ describe("stageGoalsFor", () => {
       expect(stageGoalsFor(t).structure).toMatch(/growth/i);
     }
   });
+  it("asks pricing candidates for customer reaction and the break-even loss", () => {
+    const g = stageGoalsFor("Pricing");
+    expect(g.structure).toMatch(/leave|churn/i);
+    expect(g.structure).toMatch(/break-even/i);
+    expect(g.synthesise).toMatch(/raise, hold or cut/i);
+  });
+  it("asks M&A candidates for price paid, synergies, funding and integration", () => {
+    const g = stageGoalsFor("M&A");
+    expect(g.structure).toMatch(/price/i);
+    expect(g.structure).toMatch(/synerg/i);
+    expect(g.structure).toMatch(/debt|fund/i);
+    expect(g.structure).toMatch(/integrat/i);
+    expect(g.synthesise).toMatch(/verdict/i);
+  });
   it("keeps the analyse goal (server checks the maths) for every type", () => {
-    for (const t of ["Profitability", "Market sizing", "Market entry", "Growth"]) {
+    for (const t of ["Profitability", "Market sizing", "Market entry", "Growth", "Pricing", "M&A"]) {
       expect(stageGoalsFor(t).analyse).toMatch(/server checks the maths/);
     }
   });
