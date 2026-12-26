@@ -13,6 +13,10 @@ const NSE_SYMBOLS: Record<string, string> = {
   "jubilant-foodworks": "JUBLFOOD",
   "hero-motocorp": "HEROMOTOCO",
   "jubilant-popeyes": "JUBLFOOD",
+  "maruti-suzuki": "MARUTI",
+  "hdfc-bank": "HDFCBANK",
+  "bharti-airtel": "BHARTIARTL",
+  tcs: "TCS",
 };
 
 export type RefreshRow = {

@@ -50,13 +50,19 @@ There is also:
 | Jubilant FoodWorks (Domino's India) | More stores, slower stores? | Growth strategy | Medium |
 | Tata Consumer Products | Beyond tea | Growth strategy | Medium |
 | Pune EV market | How many EVs are sold in Pune a year? | Market sizing | Medium |
+| UPI payments market | How much do Indians pay shops by UPI each month? | Market sizing | Medium |
+| Maruti Suzuki | Record car sales, shrinking profit | Profitability | Medium |
+| Tata Consultancy Services (TCS) | Is double-digit growth really back? | Growth | Medium |
+| Bharti Airtel | Time to raise mobile prices? | Pricing | Medium |
 | IndiGo | Record revenue, still a loss | Profitability | Hard |
 | Havells India | A 35% growth quarter that didn't feel like one | Profitability | Hard |
 | Varun Beverages | A third more sales, an eighth more profit | Profitability | Hard |
 | Trent (Westside, Zudio) | Is the growth healthy? | Growth | Hard |
 | Jubilant FoodWorks (Popeyes India) | Time to enter many more cities? | Market entry | Hard |
+| HDFC Bank | Deposits surge, profit crawls | Profitability | Hard |
+| Sun Pharma | Buying Organon: smart deal or too much debt? | M&A | Hard |
 
-The company cases use results for July to September 2026, taken from documents filed with NSE. The Pune case uses regional transport office registration data quoted in news reports. Every exhibit names its source, and the text behind each case is in [`src/server/cases/sources`](src/server/cases/sources).
+Most company cases use results for July to September 2026, taken from official company documents. The Maruti case also uses a news report and an earnings call transcript, and the Sun Pharma case uses its own deal documents from April and December 2026. The Pune and UPI cases use official data as quoted in other reports. Every exhibit names its source, and the text behind each case is in [`src/server/cases/sources`](src/server/cases/sources).
 
 ## Can you trust the AI?
 
@@ -77,7 +83,7 @@ flowchart LR
 
 ### Measured, not assumed
 
-An admin tool, the case factory, uses AI to draft new cases from a results PDF. To see how far it can be trusted, a benchmark had it redraft all 12 cases from their sources and scored each first draft before any human edit:
+An admin tool, the case factory, uses AI to draft new cases from a results PDF. To see how far it can be trusted, a benchmark had it redraft the first 12 cases from their sources and scored each first draft before any human edit:
 
 | Result (22 December 2026) | |
 | --- | --- |
@@ -102,7 +108,7 @@ The check has a limit: it won't notice a real number placed in the wrong row. Th
 | App | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Recharts |
 | Accounts and saved cases | Supabase (Postgres). Row-level security limits people to their own cases. |
 | AI | Google Gemini, with a lighter backup model. It sits behind [one module](src/server/ai), so it can be swapped. |
-| Tests | Vitest, 293 tests |
+| Tests | Vitest, 334 tests |
 | Hosting | Vercel |
 
 ## Run it yourself
@@ -151,7 +157,7 @@ To use the case factory at `/admin/factory`, set `app_metadata.role` to `"admin"
 | --- | --- |
 | `src/app` | Pages and API routes |
 | `src/components/case-room` | Chat, exhibits, timer, voice and scorecard |
-| `src/server/cases` | The 12 cases and their sources |
+| `src/server/cases` | The 18 cases and their sources |
 | `src/server/engine` | Rules for stages, exhibits and maths |
 | `src/server/interviewer`, `src/server/scorecard` | The AI interviewer and scoring |
 | `src/server/factory` | Case drafting and number checks |

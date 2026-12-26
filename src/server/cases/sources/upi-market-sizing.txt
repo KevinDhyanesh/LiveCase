@@ -1,0 +1,17 @@
+UPI payments in India, November 2026: figures from two reports quoting NPCI data.
+Transcribed figures, not the full articles. [page 1] and [page 2] are the two sources.
+
+[page 1]
+Zepio, "UPI statistics 2026: volume, value and apps" (14 December 2026), attributing its figures to NPCI
+https://zepio.io/blog/upi-statistics
+November 2025: 20,466.98 million transactions; Rs 26,31,632.63 crore; 684 banks live
+October 2026: 25,466.70 million transactions; 758 banks live
+November 2026: 24,715 million transactions; Rs 31,12,916.56 crore; 763 banks live
+November 2026, person to merchant (P2M): 15,481.75 million transactions; Rs 9,60,332.38 crore
+November 2026, person to person (P2P): 9,233.25 million transactions; Rs 21,52,584.18 crore
+
+[page 2]
+Government of India, Press Information Bureau, "UPI completes 10 glorious years" (30 April 2026), quoting NPCI data
+https://www.pib.gov.in/PressReleasePage.aspx?PRID=2257087&reg=48&lang=2
+FY 2025-26: UPI volume up 30.0% and value up 20.59% on the year before; UPI was 85% of India's digital payments.
+FY 2025-26: 86% of person-to-merchant payments were below Rs 500; 59% of person-to-person payments were below Rs 500.

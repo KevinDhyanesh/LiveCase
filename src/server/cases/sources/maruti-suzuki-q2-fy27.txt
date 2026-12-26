@@ -1,0 +1,33 @@
+Maruti Suzuki India, Q2 FY27 (July to September 2026): company press release, a news report of the results, and the earnings call transcript.
+Transcribed figures, not the full articles. [page 1], [page 2] and [page 3] are the three sources.
+
+[page 1]
+Maruti Suzuki India Limited, "Financial Results: Q2 and H1, FY 2026-27" (press release, 27 October 2026)
+https://www.marutisuzuki.com/corporate/media/press-releases/2026/october/maruti-suzuki-india-limited-financial-results-q2-and-h1-fy-2026-27
+INR million. Q2 FY2026-27 against Q2 FY2025-26.
+Net Sales: 506,155 against 401,358
+Operating Profit (EBIT): 28,037 against 33,820
+Net Profit: 24,149 against 33,028
+Total sales volume Q2 FY2026-27: 696,654 units, up 26.5%. Highest-ever quarterly.
+Exports: 108,119 units against 110,487 units
+Domestic market share: 40.8%, up 2.2 percentage points
+Network inventory: about 17 days. Pending bookings: about 200,000 units at quarter end.
+Reasons given: EBIT fell because of commodity price increases linked to the West Asia conflict. Non-operating income fell because of mark-to-market losses on invested surplus.
+
+[page 2]
+Kotak Neo, "Maruti Suzuki Q2 Results: Profit Falls 27% To ₹2,415 Crore As Revenue Climbs 26% In September Quarter"
+https://www.kotakneo.com/news/stocks/maruti-suzuki-q2-results-show-profit-fall-despite-revenue-growth/
+Rs crore. Q2 FY27 against Q2 FY26.
+Net sales: 50,615.5 against 40,135.8
+EBITDA: 4,763.3 against 5,084.8
+Material costs as a share of net sales: 79.9% against 75.7%
+Total sales volume: 696,654 against 550,874
+Domestic sales: 588,535, up 33.6%. Exports: 108,119, down 2.1%.
+
+[page 3]
+AlphaStreet, "Maruti Suzuki India Limited (MARUTI) Q2 2027 Earnings Call Transcript" (call of 27 October 2026)
+https://alphastreet.com/india/maruti-suzuki-india-limited-maruti-q2-2027-earnings-call-transcript/
+Operating EBITDA as a share of net sales: 8.6% in Q1 FY27, 9.4% in Q2 FY27.
+What helped, Q2 against Q1: higher selling prices about 80 basis points; fixed costs spread over more stock about 60 basis points; lower employee cost about 30 basis points; cost reduction about 20 basis points.
+What hurt, Q2 against Q1: other expenses about 50 basis points; adverse foreign exchange about 40 basis points; higher commodity prices about 30 basis points.
+Price increases: three rounds so far, a little over 1% in total. Discounts: flat against the previous quarter.

@@ -44,8 +44,8 @@ describe.each(listCases().map((c) => [c.id, c] as const))("case %s", (id, seed) 
   });
 });
 
-it("has 12 cases (incl. market sizing and market entry) with unique ids", () => {
+it("has 18 cases (incl. market sizing, market entry, pricing and M&A) with unique ids", () => {
   const ids = listCases().map((c) => c.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(ids.length).toBe(12);
+  expect(ids.length).toBe(18);
 });
