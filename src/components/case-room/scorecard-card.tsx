@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { nextLanding } from "@/lib/case-room-motion";
+import { cn } from "@/lib/utils";
 import type { Scorecard } from "./types";
 
 type Result = { card: Scorecard } | { error: string };
@@ -17,34 +19,49 @@ async function fetchScorecard(sessionId: string): Promise<Result> {
   }
 }
 
-/** Counts up to the target once (rests at the final value under reduced motion). */
-function useCountUp(target: number, ms = 900) {
-  const [value, setValue] = useState(0);
+/**
+ * Numbers land one by one, like a scoreboard. Each `data-landing` element inside the ref lands when it scrolls
+ * into view, queued behind the one before it. Returns each one's delay in ms, by position (undefined = not yet).
+ */
+function useLandings() {
+  const ref = useRef<HTMLElement>(null);
+  const [delays, setDelays] = useState<Record<number, number>>({});
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const id = requestAnimationFrame(() => setValue(target));
-      return () => cancelAnimationFrame(id);
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / ms);
-      setValue(target * (1 - Math.pow(1 - t, 3)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, ms]);
-  return value;
+    const targets = [...(ref.current?.querySelectorAll("[data-landing]") ?? [])];
+    let previous: number | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const now = performance.now();
+        const landed: Record<number, number> = {};
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          previous = nextLanding(now, previous);
+          landed[targets.indexOf(entry.target)] = previous - now;
+        }
+        setDelays((d) => ({ ...d, ...landed }));
+      },
+      { threshold: 0.8 }
+    );
+    targets.forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, []);
+  const landing = (i: number) => ({
+    "data-landing": true,
+    "data-landed": i in delays,
+    style: { "--land": `${delays[i] ?? 0}ms` } as React.CSSProperties,
+  });
+  return { ref, landing };
 }
 
-function Overall({ value }: { value: number }) {
-  const shown = useCountUp(value);
+/** "Marking your maths…" blurs into "Scorecard ready". */
+function MarkingStatus({ ready }: { ready: boolean }) {
   return (
-    <p className="leading-none">
-      <span className="sr-only">Overall {value.toFixed(1)} out of 5</span>
-      <span aria-hidden className="font-display text-8xl leading-[0.8]">{shown.toFixed(1)}</span>
-      <span aria-hidden className="num text-lg text-muted-foreground"> / 5</span>
+    <p role="status" className="grid w-fit text-[15px] *:col-start-1 *:row-start-1">
+      <span aria-hidden={ready || undefined} className={cn(ready && "swap-out")}>
+        <span className="shimmer-text">Marking your maths…</span>
+      </span>
+      {ready && <span className="swap-in font-semibold">Scorecard ready</span>}
     </p>
   );
 }
@@ -68,13 +85,7 @@ export function ScorecardCard({ sessionId, caseTitle }: { sessionId: string; cas
     setAttempt((n) => n + 1);
   };
 
-  if (!result)
-    return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span className="typing-dot size-2 bg-ember" /> Writing your scorecard…
-      </div>
-    );
-  if ("error" in result)
+  if (result && "error" in result)
     return (
       <div role="alert" className="border border-ink p-4 text-sm">
         <p className="text-destructive">{result.error}</p>
@@ -82,9 +93,18 @@ export function ScorecardCard({ sessionId, caseTitle }: { sessionId: string; cas
       </div>
     );
 
-  const { card } = result;
   return (
-    <section className="reveal border border-ink bg-background p-5 text-sm" aria-label="Scorecard">
+    <div className="space-y-3">
+      <MarkingStatus ready={result !== null} />
+      {result && <ScorecardBody card={result.card} sessionId={sessionId} caseTitle={caseTitle} />}
+    </div>
+  );
+}
+
+function ScorecardBody({ card, sessionId, caseTitle }: { card: Scorecard; sessionId: string; caseTitle?: string }) {
+  const { ref, landing } = useLandings();
+  return (
+    <section ref={ref} className="reveal border border-ink bg-background p-5 text-sm" aria-label="Scorecard">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
@@ -93,21 +113,29 @@ export function ScorecardCard({ sessionId, caseTitle }: { sessionId: string; cas
           </div>
           <h3 className="font-display mt-2 text-3xl leading-none">{caseTitle ?? "Your result"}</h3>
         </div>
-        <Overall value={card.overall} />
+        <p className="leading-none" {...landing(0)}>
+          <span className="sr-only">Overall {card.overall.toFixed(1)} out of 5</span>
+          <span aria-hidden className="font-display text-8xl leading-[0.8]">
+            {[...card.overall.toFixed(1)].map((ch, i) => (
+              <span key={i} className="land" style={{ animationDelay: `calc(var(--land) + ${i * 80}ms)` }}>{ch}</span>
+            ))}
+          </span>
+          <span aria-hidden className="num text-lg text-muted-foreground"> / 5</span>
+        </p>
       </div>
 
       <ul className="mt-6 space-y-5">
         {card.skills.map((s, i) => (
           <li key={s.id}>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3" {...landing(i + 1)}>
               <span className="w-28 shrink-0 font-medium">{s.label}</span>
               <span className="relative h-3 flex-1 overflow-hidden border border-ink bg-card" aria-hidden>
                 <span
-                  className="grow-x absolute inset-y-0 left-0 flare"
-                  style={{ width: `${(s.score / 5) * 100}%`, "--d": i } as React.CSSProperties}
+                  className="land-bar absolute inset-y-0 left-0 flare"
+                  style={{ width: `${(s.score / 5) * 100}%` }}
                 />
               </span>
-              <span className="num w-9 text-right">{s.score}/5</span>
+              <span className="num w-9 text-right"><span className="land">{s.score}</span>/5</span>
             </div>
             {s.quotes.map((q) => (
               <p key={q} className="mt-2 border-l-2 border-ember pl-3 italic text-muted-foreground">“{q}”</p>

@@ -89,6 +89,8 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
   const [stage, setStage] = useState<Stage>("clarify");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [exhibits, setExhibits] = useState<PublicExhibit[]>([]);
+  // Exhibits unlocked in this visit whose skeleton-to-exhibit reveal hasn't played yet.
+  const [arriving, setArriving] = useState<string[]>([]);
   const [reveal, setReveal] = useState<TurnResult["reveal"]>();
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -129,6 +131,7 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
     setStage(r.stage);
     setMessages(r.messages);
     setExhibits(r.exhibits);
+    setArriving([]);
     setReveal(r.reveal);
     setStartedAt(r.startedAt);
     // Put the session in the address bar, so a reload resumes this case instead of starting a new one.
@@ -184,6 +187,7 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
       setStage(turn.stage);
       if (turn.newExhibits.length) {
         setExhibits((e) => [...e, ...turn.newExhibits]);
+        setArriving((a) => [...a, ...turn.newExhibits.map((e) => e.id)]);
         setUnseen((n) => n + turn.newExhibits.length);
       }
       if (turn.reveal) setReveal(turn.reveal);
@@ -254,7 +258,7 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
           className={cn("min-h-0 flex-col border border-ink bg-card", panel === "chat" ? "flex" : "hidden lg:flex")}
           aria-label="Interview"
         >
-          <div className="min-h-0 flex-1 space-y-4 overflow-auto p-4 sm:p-5" aria-live="polite">
+          <div className="relative min-h-0 flex-1 space-y-4 overflow-auto p-4 sm:p-5" aria-live="polite">
             {messages.map((m, i) => (
               <div key={i} className={cn("pop-in flex", m.role === "candidate" && "justify-end")}>
                 <div
@@ -271,11 +275,8 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
               </div>
             ))}
             {sending && (
-              <div className="pop-in flex w-fit items-center gap-1.5 border-l-2 border-ink bg-muted px-4 py-3" role="status">
-                <span className="sr-only">Interviewer is thinking</span>
-                {[0, 1, 2].map((d) => (
-                  <span key={d} aria-hidden className="typing-dot size-2 bg-ember" style={{ animationDelay: `${d * 160}ms` }} />
-                ))}
+              <div className="pop-in w-fit border-l-2 border-ink bg-muted px-4 py-3 text-[15px]" role="status">
+                <span className="shimmer-text">Interviewer is thinking…</span>
               </div>
             )}
             {reveal && (
@@ -392,7 +393,12 @@ export function CaseRoom({ caseInfo, resumeId }: { caseInfo: PublicCase; resumeI
 
         <div className={cn("min-h-0 flex-col gap-4", panel === "chat" ? "hidden lg:flex" : "flex")}>
           <div className={cn("min-h-0 flex-1 flex-col", panel === "notes" ? "hidden lg:flex" : "flex")}>
-            <ExhibitPanel exhibits={exhibits} totalCount={caseInfo.exhibits.length} />
+            <ExhibitPanel
+              exhibits={exhibits}
+              totalCount={caseInfo.exhibits.length}
+              arriving={arriving}
+              onArrived={(id) => setArriving((a) => a.filter((x) => x !== id))}
+            />
           </div>
           <details open={panel === "notes" || undefined} className={cn("border border-ink bg-card", panel === "exhibits" && "hidden lg:block")}>
             <summary className="label min-h-11 cursor-pointer px-5 py-3.5">Scratchpad / rough working</summary>
