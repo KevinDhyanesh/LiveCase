@@ -59,7 +59,7 @@ export function stageGoalsFor(caseType: string): StageGoals {
       clarify:
         "The candidate asks clarifying questions. Answer only from the case facts. Goal met when they have clarified the objective (why profit growth lags sales growth) and are ready to structure.",
       structure:
-        "The candidate lays out a structure. Push back on generic or memorised frameworks and on buckets that overlap or miss costs. Goal met when the structure separates revenue from costs and splits costs into raw material (gross margin) and other operating costs.",
+        "The candidate lays out a structure. Push back on generic or memorised frameworks and on buckets that overlap or miss costs. Goal met when the structure separates revenue from costs and splits costs into raw material (gross margin) and other operating costs, or, when the question is about profit after tax, walks down the profit statement as far as tax.",
       analyse: ANALYSE,
       synthesise: SYNTHESISE,
     };

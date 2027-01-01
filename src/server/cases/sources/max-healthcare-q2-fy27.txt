@@ -1,0 +1,22 @@
+Max Healthcare, Investor Presentation with Q2 FY27 results (filed with NSE, 2 Dec 2026)
+https://nsearchives.nseindia.com/corporate/MAXHEALTH_02122026160448_SE_Intimation_Investor_Presentation.pdf
+Transcribed from the official PDF. PDF page = printed slide number + 1 (page 1 is the cover letter).
+
+[page 23]
+Slide 22. Network P&L statement: Q2 FY27. Figs in ₹ Cr. Q2 FY26 | Q2 FY27 | YoY growth
+Net revenue 2,580 | 3,055 | 18%
+Direct costs 1,060 | 1,241 | 17%
+Contribution 1,520 | 1,814 | 19%
+Indirect overheads 826 | 995 | 20%
+Operating EBITDA 694 | 820 | 18%
+ESOP (Equity-settled scheme) 12 | 15
+Movement in fair value of contingent consideration payable and amortisation of contract assets 6 | 8
+Reported EBITDA 677 | 797 | 18%
+Finance cost (Net) 41 | 56
+Depreciation and Amortisation 122 | 162
+Profit before tax 514 | 580 | 13%
+Tax (41) | 132
+Profit after tax 554 | 448 | 10% (note 6)
+Note 4. Depreciation and amortization is higher due to capitalization of brownfield projects at Max Mohali, Max Smart, Nanavati-Max and Max Lucknow
+Note 5. Effective tax rate stood at 22.7% in Q2 FY27 versus 21.1% (normalized) in Q2 FY26
+Note 6. PAT growth % normalized for one-time tax gain of ₹ 149 Cr

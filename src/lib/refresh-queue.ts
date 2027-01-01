@@ -17,6 +17,9 @@ const NSE_SYMBOLS: Record<string, string> = {
   "hdfc-bank": "HDFCBANK",
   "bharti-airtel": "BHARTIARTL",
   tcs: "TCS",
+  "ultratech-cement": "ULTRACEMCO",
+  "indian-hotels": "INDHOTEL",
+  "max-healthcare": "MAXHEALTH",
 };
 
 export type RefreshRow = {

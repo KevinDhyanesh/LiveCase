@@ -1,0 +1,14 @@
+DGCA, Performance of domestic airlines, monthly traffic report for October 2026
+https://public-prd-dgca.s3.ap-south-1.amazonaws.com/InventoryList/dataReports/aviationDataStatistics/airTransport/domestic/airTraffic/traffic%20Data%20Oct%2026.pdf
+Transcribed from the official PDF. Printed page number = PDF page.
+
+[page 1]
+Passengers carried by domestic airlines during January - October 2026 were 1356.48 lakhs as against 1373.97 lakhs during the corresponding period of the previous year thereby registering an annual growth of -1.27 % and monthly growth of -5.22 %.
+Pax Carried (in Lakhs), October: 2025 140.28; 2026 132.96
+Passenger Load Factor (%), Sep-26 | Oct-26: Alliance Air 59.0 | 63.0; Air India Group 79.9 | 79.6; Akasa Air 88.1 | 87.1; Indigo 81.1 | 79.9; Spice Jet 78.8 | 80.5; Fly91 77.6 | 79.9; Indiaone Air 54.3 | 60.5; Star Air 73.9 | 73.9
+Air India Group includes Air India & Air India Express
+Unit note for readers: 1 crore = 100 lakh
+
+[page 3]
+Market share of scheduled domestic airlines (year 2026). October, Passengers Carried (in Lakhs) / Market Share (%)
+Alliance Air 0.45 / 0.3; Air India Group 32.63 / 24.5; Akasa Air 8.93 / 6.7; Indigo 88.05 / 66.2; Spice Jet 1.39 / 1.0; Fly91 0.75 / 0.6; Indiaone Air 0.02 / 0.0; Star Air 0.73 / 0.6

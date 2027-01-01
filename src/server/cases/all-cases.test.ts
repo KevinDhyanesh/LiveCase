@@ -44,8 +44,12 @@ describe.each(listCases().map((c) => [c.id, c] as const))("case %s", (id, seed) 
   });
 });
 
-it("has 18 cases (incl. market sizing, market entry, pricing and M&A) with unique ids", () => {
+it("has 22 cases (incl. market sizing, market entry, pricing and M&A) with unique ids", () => {
   const ids = listCases().map((c) => c.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(ids.length).toBe(18);
+  expect(ids.length).toBe(22);
+});
+
+it("gives beginners at least six Easy cases", () => {
+  expect(listCases().filter((c) => c.difficulty === "Easy").length).toBeGreaterThanOrEqual(6);
 });
