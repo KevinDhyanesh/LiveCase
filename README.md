@@ -45,6 +45,10 @@ There is also:
 | --- | --- | --- | --- |
 | Asian Paints | Growth without profit | Profitability | Easy |
 | Hero MotoCorp | Where does the next leg of growth come from? | Market strategy | Easy |
+| UltraTech Cement | More cement, or more profit per tonne? | Growth | Easy |
+| Indian Hotels (Taj) | Fuller rooms or higher prices? | Growth | Easy |
+| Max Healthcare | Sales up, profit down. Is something wrong? | Profitability | Easy |
+| India air travel market | How many people fly within India in a month? | Market sizing | Easy |
 | PI Industries | A small sales dip, a big profit drop | Profitability | Medium |
 | Eternal (Zomato, Blinkit) | Food delivery company, or quick commerce company? | Growth strategy | Medium |
 | Jubilant FoodWorks (Domino's India) | More stores, slower stores? | Growth strategy | Medium |
@@ -62,7 +66,7 @@ There is also:
 | HDFC Bank | Deposits surge, profit crawls | Profitability | Hard |
 | Sun Pharma | Buying Organon: smart deal or too much debt? | M&A | Hard |
 
-Most company cases use results for July to September 2026, taken from official company documents. The Maruti case also uses a news report and an earnings call transcript, and the Sun Pharma case uses its own deal documents from April and December 2026. The Pune and UPI cases use official data as quoted in other reports. Every exhibit names its source, and the text behind each case is in [`src/server/cases/sources`](src/server/cases/sources).
+Most company cases use results for July to September 2026, taken from official company documents. The Maruti case also uses a news report and an earnings call transcript, and the Sun Pharma case uses its own deal documents from April and December 2026. The Pune and UPI cases use official data as quoted in other reports, and the air travel case uses the aviation regulator's own monthly report. Every exhibit names its source, and the text behind each case is in [`src/server/cases/sources`](src/server/cases/sources).
 
 ## Can you trust the AI?
 
@@ -108,7 +112,7 @@ The check has a limit: it won't notice a real number placed in the wrong row. Th
 | App | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Recharts |
 | Accounts and saved cases | Supabase (Postgres). Row-level security limits people to their own cases. |
 | AI | Google Gemini, with a lighter backup model. It sits behind [one module](src/server/ai), so it can be swapped. |
-| Tests | Vitest, 334 tests |
+| Tests | Vitest, 367 tests |
 | Hosting | Vercel |
 
 ## Run it yourself
@@ -157,7 +161,7 @@ To use the case factory at `/admin/factory`, set `app_metadata.role` to `"admin"
 | --- | --- |
 | `src/app` | Pages and API routes |
 | `src/components/case-room` | Chat, exhibits, timer, voice and scorecard |
-| `src/server/cases` | The 18 cases and their sources |
+| `src/server/cases` | The 22 cases and their sources |
 | `src/server/engine` | Rules for stages, exhibits and maths |
 | `src/server/interviewer`, `src/server/scorecard` | The AI interviewer and scoring |
 | `src/server/factory` | Case drafting and number checks |

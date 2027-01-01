@@ -18,10 +18,14 @@ import { bhartiAirtelQ2Fy27 } from "./bharti-airtel-q2-fy27";
 import { tcsQ2Fy27 } from "./tcs-q2-fy27";
 import { sunPharmaOrganon } from "./sun-pharma-organon";
 import { upiMarketSizing } from "./upi-market-sizing";
+import { ultratechCementQ2Fy27 } from "./ultratech-cement-q2-fy27";
+import { indianHotelsQ2Fy27 } from "./indian-hotels-q2-fy27";
+import { maxHealthcareQ2Fy27 } from "./max-healthcare-q2-fy27";
+import { airTravelMarketSizing } from "./air-travel-market-sizing";
 
 // Validate every seed once at load, so a typo fails loudly instead of mid-case.
 const cases: Record<string, CaseSeed> = Object.fromEntries(
-  [asianPaintsQ2Fy27, indigoQ2Fy27, piIndustriesQ2Fy27, trentQ2Fy27, tataConsumerQ2Fy27, varunBeveragesQ3Cy26, havellsQ2Fy27, eternalQ2Fy27, jubilantFoodworksQ2Fy27, heroMotocorpQ2Fy27, puneEvMarketSizing, jubilantPopeyesQ2Fy27, marutiSuzukiQ2Fy27, hdfcBankQ2Fy27, bhartiAirtelQ2Fy27, tcsQ2Fy27, sunPharmaOrganon, upiMarketSizing].map((c) => {
+  [asianPaintsQ2Fy27, indigoQ2Fy27, piIndustriesQ2Fy27, trentQ2Fy27, tataConsumerQ2Fy27, varunBeveragesQ3Cy26, havellsQ2Fy27, eternalQ2Fy27, jubilantFoodworksQ2Fy27, heroMotocorpQ2Fy27, puneEvMarketSizing, jubilantPopeyesQ2Fy27, marutiSuzukiQ2Fy27, hdfcBankQ2Fy27, bhartiAirtelQ2Fy27, tcsQ2Fy27, sunPharmaOrganon, upiMarketSizing, ultratechCementQ2Fy27, indianHotelsQ2Fy27, maxHealthcareQ2Fy27, airTravelMarketSizing].map((c) => {
     const parsed = CaseSeedSchema.parse(c);
     return [parsed.id, parsed];
   })

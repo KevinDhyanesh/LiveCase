@@ -5,6 +5,7 @@ describe("stageGoalsFor", () => {
   it("keeps the profit-vs-sales goals for profitability cases", () => {
     expect(stageGoalsFor("Profitability").clarify).toMatch(/profit growth lags sales growth/);
     expect(stageGoalsFor("Profitability").structure).toMatch(/revenue from costs/);
+    expect(stageGoalsFor("Profitability").structure).toMatch(/as far as tax/);
   });
   it("asks market sizing candidates to define the market and build a segmented estimate", () => {
     const g = stageGoalsFor("Market sizing");
